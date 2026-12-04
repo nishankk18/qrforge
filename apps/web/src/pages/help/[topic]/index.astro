@@ -1,0 +1,92 @@
+---
+/** /help/<topic>/ — the articles in one help topic (all 8 topics always exist, even before they have articles). */
+import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '../../../components/site/Breadcrumbs.astro';
+import { getHelpArticles } from '../../../components/site/help-content';
+import { HELP_TOPIC_LIST, topicNumber, topicPath, type HelpTopic } from '../../../components/site/help-topics';
+import { breadcrumbLd } from '../../../components/site/seo';
+import { CONTAINER } from '../../../components/site/site';
+import StillStuck from '../../../components/site/StillStuck.astro';
+import HelpLayout from '../../../layouts/HelpLayout.astro';
+
+export const getStaticPaths = (() =>
+  HELP_TOPIC_LIST.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }))) satisfies GetStaticPaths;
+
+interface Props {
+  topic: HelpTopic;
+}
+const { topic } = Astro.props;
+const site = Astro.site!;
+const path = topicPath(topic.slug);
+const articles = (await getHelpArticles()).filter((a) => a.topic === topic.slug);
+const crumbs = [{ name: 'Help center', path: '/help/' }, { name: topic.name }];
+---
+
+<HelpLayout
+  title={`${topic.name} · Help center`}
+  description={`${topic.description} Help articles about ${topic.name.toLowerCase()}.`}
+  path={path}
+  jsonLd={[breadcrumbLd(site, crumbs, path)]}
+>
+  <div class:list={[CONTAINER, 'grid gap-10 pt-10 pb-14 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16']}>
+    <nav aria-label="Help topics" class="order-2 lg:order-1">
+      <p class="m-0 mb-2.5 px-3 text-xs font-semibold tracking-[0.06em] text-muted">TOPICS</p>
+      <ul class="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
+        {
+          HELP_TOPIC_LIST.map((t) => (
+            <li>
+              <a
+                href={topicPath(t.slug)}
+                aria-current={t.slug === topic.slug ? 'page' : undefined}
+                class:list={[
+                  'flex min-h-11 items-center gap-3 rounded-control px-3 no-underline',
+                  t.slug === topic.slug
+                    ? 'border border-line bg-surface font-semibold text-ink'
+                    : 'text-body hover:bg-surface hover:text-ink',
+                ]}
+              >
+                <span class="font-mono text-[13px] text-muted" aria-hidden="true">
+                  {topicNumber(t.slug)}
+                </span>
+                {t.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="order-1 flex min-w-0 flex-col gap-6 lg:order-2">
+      <Breadcrumbs crumbs={crumbs} />
+      <header class="flex flex-col gap-3">
+        <h1 class="m-0 text-[36px] leading-[1.1] font-bold tracking-[-0.01em] sm:text-[44px]">{topic.name}</h1>
+        <p class="m-0 max-w-[720px] text-lg leading-[1.6] text-body">{topic.description}</p>
+      </header>
+
+      {
+        articles.length > 0 ? (
+          <ul class="m-0 flex max-w-[860px] list-none flex-col overflow-hidden rounded-panel border border-line bg-surface p-0">
+            {articles.map((a) => (
+              <li class="border-b border-line last:border-b-0">
+                <a
+                  href={a.path}
+                  class="group flex flex-col gap-1 px-5 py-4 text-ink no-underline hover:bg-paper-2 hover:text-ink sm:px-6"
+                >
+                  <span class="text-[17px] font-semibold group-hover:text-accent-ink group-hover:underline">{a.title}</span>
+                  <span class="text-[15px] leading-normal text-body">{a.description}</span>
+                  <span class="text-[13px] text-muted">{a.minutes} min read</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="m-0 max-w-[720px] rounded-panel border border-line bg-surface px-6 py-5 text-body">
+            There are no articles in this topic yet. Search the <a href="/help/">help center</a> or contact us below.
+          </p>
+        )
+      }
+
+      <StillStuck topic={topic.ticketTopic} class="max-w-[860px]" />
+    </div>
+  </div>
+</HelpLayout>

@@ -1,0 +1,211 @@
+---
+/**
+ * Data processing agreement template (GDPR Art. 28) describing the processing done for customers: scan records,
+ * landing-page form responses and team-member data. Annexes list the real data fields, security measures and
+ * sub-processors. Must be reviewed by a lawyer before launch.
+ *
+ * The retention after a plan ends is written out literally ("12 months (365 days)") so that changing
+ * DATA_RETENTION_AFTER_EXPIRY_DAYS forces a reviewed change here too (help-accuracy.test.ts checks it).
+ */
+import { BRAND } from '@qrforge/shared';
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const name = BRAND.name;
+---
+
+<LegalLayout
+  title="Data processing agreement"
+  description={`The data processing agreement between ${name} and customers who use it to collect scan statistics and landing-page responses.`}
+  summary={`This agreement applies when ${name} processes personal data on your behalf, mainly the statistics collected when people scan your dynamic QR codes. It forms part of our terms of service and takes effect when you accept them.`}
+>
+  <h2 id="parties">1. Parties and roles</h2>
+  <p>
+    This data processing agreement ("DPA") is between the customer that accepted our <a href="/legal/terms/">terms of
+    service</a> ("Customer", the <strong>controller</strong>) and [COMPANY LEGAL NAME], [ADDRESS] ("{name}", the
+    <strong>processor</strong>). It applies to personal data that {name} processes for the Customer under the terms
+    ("Customer Personal Data"). Words such as "personal data", "processing" and "personal data breach" have the meaning given
+    in the EU General Data Protection Regulation ("GDPR") and, where relevant, the UK GDPR and other data protection laws.
+  </p>
+
+  <h2 id="instructions">2. Processing on instructions</h2>
+  <p>
+    {name} processes Customer Personal Data only to provide the service and on the Customer's documented instructions,
+    which are these terms, this DPA and the Customer's use and configuration of the service (for example choosing to enable
+    tracking pixels, feedback pages or smart redirects). {name} will tell the Customer if it believes an instruction breaks
+    data protection law. Details of the processing are in Annex I.
+  </p>
+
+  <h2 id="customer">3. Customer responsibilities</h2>
+  <p>
+    The Customer is responsible for having a lawful basis for the processing, for the content of its codes and landing
+    pages, for informing people who scan its codes where required, and for obtaining any consent needed for tracking pixels
+    or similar technologies it adds.
+  </p>
+
+  <h2 id="confidentiality">4. Confidentiality</h2>
+  <p>
+    {name} makes sure that everyone authorised to process Customer Personal Data is bound by confidentiality and only
+    accesses it when needed, for example to answer a support request the Customer made.
+  </p>
+
+  <h2 id="security">5. Security</h2>
+  <p>
+    {name} implements the technical and organisational measures in Annex II and may update them as long as the overall
+    level of protection does not decrease.
+  </p>
+
+  <h2 id="subprocessors">6. Sub-processors</h2>
+  <p>
+    The Customer gives general authorisation for {name} to use the sub-processors listed in Annex III. {name} will give at
+    least [30] days' notice of a new sub-processor by [NOTICE METHOD, e.g. email to workspace owners or an update to this
+    page]. The Customer may object on reasonable data protection grounds; if the parties cannot resolve it, the Customer may
+    end the affected service and receive a refund of prepaid fees for the unused period. {name} imposes data protection
+    obligations on each sub-processor that are no less protective than this DPA and remains responsible for them.
+  </p>
+
+  <h2 id="assistance">7. Assistance</h2>
+  <p>
+    Taking into account the nature of the processing, {name} helps the Customer respond to requests from data subjects and
+    meet its obligations on security, breach notification, data protection impact assessments and prior consultation. Most
+    requests can be handled by the Customer directly in the dashboard (for example exporting or deleting codes and
+    statistics). If a data subject contacts {name} directly about Customer Personal Data, {name} will refer them to the
+    Customer.
+  </p>
+
+  <h2 id="breaches">8. Personal data breaches</h2>
+  <p>
+    {name} will notify the Customer without undue delay, and in any case within [48] hours, after becoming aware of a personal
+    data breach affecting Customer Personal Data, with the information the Customer reasonably needs to meet its own
+    obligations, and will take reasonable steps to contain and fix it.
+  </p>
+
+  <h2 id="transfers">9. International transfers</h2>
+  <p>
+    Where Customer Personal Data is transferred to a country without an adequacy decision, {name} ensures an appropriate
+    safeguard is in place, such as the European Commission's Standard Contractual Clauses (Module 2 or 3 as applicable) and
+    the UK International Data Transfer Addendum, which are incorporated by reference. [Confirm per sub-processor.]
+  </p>
+
+  <h2 id="deletion">10. Deletion and return</h2>
+  <p>
+    The Customer can delete its account at any time, including after its plan has ended. When the Customer deletes a
+    workspace or its account, {name} deletes the related Customer Personal Data.
+  </p>
+  <p>
+    While a workspace has an active plan, the Customer can export its scan records (through the CSV export, on plans
+    that include it) and download its uploaded files. The workspace's owners and admins can also download an account
+    export at any time until the workspace is deleted, including after its plan has ended. The account export contains
+    the workspace's codes, folders, templates, domains, members, invites, subscriptions, feedback responses and daily
+    scan totals; it does not contain raw scan records or uploaded files.
+  </p>
+  <p>
+    When a workspace's plan ends (a trial ends without a paid plan, or a subscription ends and is not renewed), {name}
+    suspends the service for that workspace and keeps its Customer Personal Data for 12 months (365 days) from the day the
+    plan ended, until the end of the last day of that period (UTC), so the Customer can renew, or download the account
+    export described above. Raw scan records and uploaded files can then only be exported after renewing. If the
+    Customer does not choose a plan within that time,
+    {name} deletes the workspace and its Customer Personal Data automatically after the end of it.
+  </p>
+  <p>
+    In every case, raw scan records are deleted automatically after 13 months, and deleted data is overwritten in backups
+    within [BACKUP RETENTION PERIOD], unless the law requires longer storage.
+  </p>
+
+  <h2 id="audits">11. Information and audits</h2>
+  <p>
+    {name} makes available the information reasonably needed to show compliance with this DPA and allows audits by the
+    Customer or an independent auditor it appoints, with at least [30] days' notice, no more than once a year unless required
+    by a regulator or after a breach, during business hours and under confidentiality. Where possible {name} may meet this
+    obligation by providing certifications or reports from its providers.
+  </p>
+
+  <h2 id="general">12. Liability and precedence</h2>
+  <p>
+    Each party's liability under this DPA is subject to the limits in the terms of service, except where the law does not
+    allow it. If this DPA conflicts with the terms, this DPA prevails for the processing of personal data. This DPA lasts as
+    long as {name} processes Customer Personal Data.
+  </p>
+
+  <h2 id="annex-1">Annex I: Details of the processing</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <tbody>
+        <tr>
+          <th scope="row">Subject matter and duration</th>
+          <td>
+            Providing the {name} service for the term of the Customer's account, plus the retention and deletion periods in
+            section 10.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Nature and purpose</th>
+          <td>
+            Redirecting scans of dynamic QR codes, hosting landing pages, recording and reporting scan statistics, collecting
+            form responses, and supporting the Customer's team.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Data subjects</th>
+          <td>
+            People who scan the Customer's dynamic codes or visit its landing pages; people who submit landing-page forms;
+            the Customer's team members; people whose details the Customer puts into its content (for example a contact card).
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Categories of data</th>
+          <td>
+            Scan time; approximate location (country, region, city); device type, operating system and browser family;
+            preferred language; a pseudonymous visitor ID that changes daily (keyed hash of day, IP address, user-agent and
+            code; the IP address itself is not stored); the destination rule used. Feedback ratings, comments and optional
+            email addresses. Team members' names, email addresses and roles. Any personal data the Customer adds to codes or
+            uploaded files.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Special categories</th>
+          <td>None intended. The Customer should not put special-category data into codes or landing pages.</td>
+        </tr>
+        <tr>
+          <th scope="row">Frequency</th>
+          <td>Continuous, whenever a code is scanned or the service is used.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="annex-2">Annex II: Technical and organisational measures</h2>
+  <ul>
+    <li><strong>Data minimisation:</strong> no IP addresses stored with scans; visitor IDs are one-way hashes that rotate daily; scan pages set no tracking cookies; raw scans deleted after 13 months; workspaces without an active plan deleted 12 months after their plan ended.</li>
+    <li><strong>Encryption:</strong> HTTPS for all traffic; data at rest encrypted by our infrastructure provider.</li>
+    <li><strong>Access control:</strong> passwordless sign-in; sign-in links and session tokens stored only as hashes; role-based permissions (owner, admin, editor, viewer); every data request is scoped to the workspace it belongs to; staff access limited to named administrators.</li>
+    <li><strong>Application security:</strong> input validation on every request, output escaping on landing pages, strict content security policies, rate limiting on public endpoints, checks of destination links against known harmful sites, and uploaded files served so they cannot run scripts.</li>
+    <li><strong>Protected codes:</strong> passwords for protected codes are stored as salted PBKDF2 hashes.</li>
+    <li><strong>Resilience:</strong> the service runs on a global edge network; [BACKUP AND RESTORE ARRANGEMENTS].</li>
+    <li><strong>Organisational:</strong> [CONFIDENTIALITY AGREEMENTS, STAFF TRAINING, INCIDENT RESPONSE PROCESS, VENDOR REVIEW].</li>
+  </ul>
+
+  <h2 id="annex-3">Annex III: Sub-processors</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th>Sub-processor</th><th>Purpose</th><th>Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cloudflare, Inc.</td><td>Hosting of the API, short links and landing pages; database; file storage; caching; security</td><td>Global network, [REGION]</td></tr>
+        <tr><td>Hostinger</td><td>Hosting of the website and dashboard files (no Customer Personal Data stored)</td><td>[REGION]</td></tr>
+        <tr><td>Resend</td><td>Email delivery (invitations to team members, notifications)</td><td>[REGION]</td></tr>
+        <tr><td>[Google LLC, if enabled]</td><td>[Safe Browsing checks of destination links]</td><td>[REGION]</td></tr>
+        <tr><td>[Sentry, if enabled]</td><td>[Error monitoring]</td><td>[REGION]</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Polar processes payment data as an independent controller (merchant of record) and is therefore not a sub-processor
+    of Customer Personal Data.
+  </p>
+
+  <h2 id="signature">Signatures</h2>
+  <p>
+    This DPA is accepted electronically with the terms of service. If the Customer needs a countersigned copy, email [EMAIL].
+  </p>
+</LegalLayout>

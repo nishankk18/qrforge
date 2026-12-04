@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan analytics</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;background:#F5F3EC;color:#17171B}
+a{color:#1F6F50}a:hover{color:#154D38}
+</style>
+</helmet>
+<div style="width: 1440px; height: 940px; box-sizing: border-box; padding: 32px 40px; background: #F5F3EC; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; gap: 14px">
+<a href="Dashboard.dc.html" aria-label="Back to QR codes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #C9C4B6; border-radius: 10px; color: #17171B">
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 30px">Spring menu · table cards</h1>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5B5A57">qrfg.link/m7Kp2 → example.com/menu · Sample data</span>
+</div>
+<div role="group" aria-label="Date range" style="display: flex; padding: 4px; background: #E9E6DC; border-radius: 10px; font-size: 14px">
+<span style="padding: 8px 14px; color: #45443F">7 days</span>
+<span style="padding: 8px 14px; background: #FFFFFF; border-radius: 8px; font-weight: 600">30 days</span>
+<span style="padding: 8px 14px; color: #45443F">12 months</span>
+</div>
+<button type="button" style="height: 44px; padding: 0 18px; border: 1.5px solid #17171B; border-radius: 10px; background: transparent; font: 600 14px 'IBM Plex Sans', sans-serif; color: #17171B; cursor: pointer">Export CSV</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="padding: 18px 20px; background: #FFFFFF; border: 1px solid #E2DED3; border-radius: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5B5A57">{{k.l}}</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 30px">{{k.v}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="padding: 22px 24px; background: #FFFFFF; border: 1px solid #E2DED3; border-radius: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 18px; font-size: 14px">
+<h2 style="margin: 0; flex-grow: 1; font-size: 16px; font-weight: 600">Scans per day</h2>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1F6F50"></span>Total</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #9CCBB4"></span>Unique</span>
+</div>
+<div style="height: 220px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid #C9C4B6">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="30">
+<div style="flex-grow: 1; height: 100%; display: flex; align-items: flex-end; position: relative">
+<div style="{{d.total}}"></div>
+<div style="{{d.unique}}"></div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5B5A57"><span>Aug 28</span><span>Sep 6</span><span>Sep 16</span><span>Sep 26</span></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; flex-grow: 1">
+<sc-for list="{{panels}}" as="p" hint-placeholder-count="3">
+<div style="padding: 20px 22px; background: #FFFFFF; border: 1px solid #E2DED3; border-radius: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">{{p.title}}</h2>
+<sc-for list="{{p.rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{r.k}}</span><span style="font-weight: 600">{{r.v}}</span></div>
+<div style="height: 6px; background: #EFECE4; border-radius: 3px; display: flex"><div style="{{r.bar}}"></div></div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [];
+    for (let i = 0; i < 30; i++) {
+      const weekend = i % 7 === 5 || i % 7 === 6;
+      const t = 90 + Math.round(60 * Math.sin(i / 4)) + (weekend ? 90 : 0) + i * 3;
+      const u = Math.round(t * 0.7);
+      const max = 340;
+      days.push({
+        total: 'position:absolute;left:0;right:0;bottom:0;height:' + (t / max * 100) + '%;background:#1F6F50;border-radius:3px 3px 0 0',
+        unique: 'position:absolute;left:0;right:0;bottom:0;height:' + (u / max * 100) + '%;background:#9CCBB4;border-radius:3px 3px 0 0'
+      });
+    }
+    const mk = (rows) => rows.map(([k, pct]) => ({ k, v: pct + '%', bar: 'width:' + pct + '%;background:#1F6F50;border-radius:3px' }));
+    return {
+      days,
+      kpis: [{ l: 'Total scans', v: '4,812' }, { l: 'Unique scanners', v: '3,377' }, { l: 'Busiest day', v: 'Saturday' }, { l: 'Top city', v: 'Lisbon' }],
+      panels: [
+        { title: 'Countries', rows: mk([['Portugal', 62], ['Spain', 14], ['France', 9], ['Germany', 7], ['Other', 8]]) },
+        { title: 'Devices', rows: mk([['iPhone', 54], ['Android', 41], ['Desktop', 3], ['Tablet', 2]]) },
+        { title: 'Time of day', rows: mk([['Evening, 18–22h', 48], ['Lunch, 12–15h', 33], ['Afternoon', 12], ['Other', 7]]) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

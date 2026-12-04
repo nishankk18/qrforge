@@ -1,0 +1,91 @@
+---
+/** /help — help-center home (docs/design/Help.dc.html): search, popular searches, 8 topics, popular articles. */
+import { BRAND } from '@qrforge/shared';
+import { getHelpArticles } from '../../components/site/help-content';
+import type { SearchDoc } from '../../components/site/help-search';
+import { HELP_TOPIC_LIST, pickPopular, topicNumber, topicPath } from '../../components/site/help-topics';
+import HelpSearch from '../../components/site/HelpSearch.astro';
+import { breadcrumbLd } from '../../components/site/seo';
+import { CONTAINER } from '../../components/site/site';
+import StillStuck from '../../components/site/StillStuck.astro';
+import HelpLayout from '../../layouts/HelpLayout.astro';
+
+const site = Astro.site!;
+const articles = await getHelpArticles();
+const popular = pickPopular(articles, 6);
+const counts = new Map(HELP_TOPIC_LIST.map((t) => [t.slug, articles.filter((a) => a.topic === t.slug).length]));
+const docs: SearchDoc[] = articles.map((a) => ({ t: a.title, d: a.description, u: a.path, c: a.topicInfo.name }));
+const popularSearches = [
+  { label: 'Edit a printed code', q: 'change destination' },
+  { label: 'Print sizes', q: 'print size' },
+  { label: 'Cancel or change plan', q: 'cancel plan' },
+];
+---
+
+<HelpLayout
+  title="Help center"
+  description={`Answers about creating, designing, printing and tracking QR codes with ${BRAND.name}, plus billing and team questions.`}
+  showSearch={false}
+  jsonLd={[breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'Help center' }], '/help/')]}
+>
+  <section class="on-dark bg-ink text-white">
+    <div class:list={[CONTAINER, 'flex flex-col items-center gap-[22px] pt-14 pb-12 text-center lg:pt-[72px] lg:pb-14']}>
+      <h1 class="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.02em] sm:text-[56px]">How can we help?</h1>
+      <HelpSearch docs={docs} popular={popularSearches} />
+    </div>
+  </section>
+
+  <section aria-labelledby="topics-heading" class:list={[CONTAINER, 'flex flex-col gap-6 pt-14 pb-10']}>
+    <h2 id="topics-heading" class="m-0 font-sans text-[22px] font-semibold tracking-normal">Browse by topic</h2>
+    <ul class="m-0 grid list-none grid-cols-1 gap-[18px] p-0 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        HELP_TOPIC_LIST.map((t) => (
+          <li class="flex">
+            <a
+              href={topicPath(t.slug)}
+              class="flex w-full flex-col gap-2.5 rounded-panel border border-line bg-surface p-[22px] text-ink no-underline hover:border-line-2 hover:text-ink hover:shadow-card"
+            >
+              <span
+                class="flex h-11 w-11 items-center justify-center rounded-[12px] bg-accent-soft font-mono text-[15px] font-medium text-accent-ink"
+                aria-hidden="true"
+              >
+                {topicNumber(t.slug)}
+              </span>
+              <span class="text-lg font-semibold">{t.name}</span>
+              <span class="text-sm leading-normal text-muted">{t.description}</span>
+              <span class="mt-auto pt-1 text-[13px] font-medium text-accent-ink">
+                {counts.get(t.slug) === 1 ? '1 article' : `${counts.get(t.slug) ?? 0} articles`}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class:list={[CONTAINER, 'flex flex-col gap-6 pt-4 pb-14 lg:flex-row']}>
+    <div class="flex min-w-0 flex-1 flex-col gap-1 rounded-panel border border-line bg-surface px-6 py-6 sm:px-7">
+      <h2 class="m-0 mb-2 font-sans text-xl font-semibold tracking-normal">Popular articles</h2>
+      {
+        popular.length > 0 ? (
+          <ul class="m-0 flex list-none flex-col p-0">
+            {popular.map((a) => (
+              <li class="border-b border-[#EFECE4] last:border-b-0">
+                <a
+                  href={a.path}
+                  class="flex min-h-11 flex-col gap-0.5 py-3 text-base text-ink no-underline hover:text-accent-ink sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                  <span class="hover:underline">{a.title}</span>
+                  <span class="shrink-0 text-[13px] text-muted">{a.topicInfo.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="m-0 text-body">Articles are on their way. In the meantime, send us a message and we will help.</p>
+        )
+      }
+    </div>
+    <StillStuck class="lg:w-[420px] lg:shrink-0" />
+  </section>
+</HelpLayout>

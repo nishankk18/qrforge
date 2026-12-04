@@ -1,0 +1,89 @@
+{
+  // QRForge worker — API (/api/*), public files (/f/*), health, short links + landing pages (everything else).
+  // Top level = LOCAL DEVELOPMENT (wrangler dev). Production lives in env.production:
+  //   npx wrangler deploy --env production
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "qrforge-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qrforge",
+      // Placeholder: local dev (Miniflare) ignores the id. Production id goes into env.production below.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "qrforge-files" }],
+  "ratelimits": [
+    { "name": "RL_AUTH", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "RL_PUBLIC", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    // Recorded scans per code + client IP (redirects are never throttled): protects the D1 write quota.
+    { "name": "RL_SCAN", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
+    // Password attempts per code from any IP (bounds distributed guessing of short code passwords).
+    { "name": "RL_UNLOCK", "namespace_id": "1004", "simple": { "limit": 20, "period": 60 } },
+  ],
+  "triggers": { "crons": ["0 9 * * *"] },
+
+  // Development defaults (secrets go into .dev.vars — see .dev.vars.example).
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_URL": "http://localhost:4321",
+    "API_URL": "http://localhost:8787",
+    "SHORT_URL": "http://localhost:8787",
+    "COOKIE_DOMAIN": "",
+    "EMAIL_FROM": "QRForge <hello@qrforge.example>",
+    "SUPPORT_EMAIL": "support@qrforge.example",
+    "CUSTOM_DOMAIN_TARGET": "domains.qrforge.example",
+    "POLAR_SERVER": "sandbox",
+  },
+
+  "env": {
+    "production": {
+      "name": "qrforge",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "qrforge",
+          // TODO(deploy): paste the id printed by `npx wrangler d1 create qrforge`
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "qrforge-files" }],
+      "ratelimits": [
+        { "name": "RL_AUTH", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+        { "name": "RL_PUBLIC", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+        { "name": "RL_SCAN", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
+        { "name": "RL_UNLOCK", "namespace_id": "1004", "simple": { "limit": 20, "period": 60 } },
+      ],
+      "triggers": { "crons": ["0 9 * * *"] },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_URL": "https://qrforge.example",
+        "API_URL": "https://api.qrforge.example",
+        "SHORT_URL": "https://q.qrforge.example",
+        "COOKIE_DOMAIN": "",
+        "EMAIL_FROM": "QRForge <hello@qrforge.example>",
+        "SUPPORT_EMAIL": "support@qrforge.example",
+        "CUSTOM_DOMAIN_TARGET": "domains.qrforge.example",
+        "POLAR_SERVER": "production",
+      },
+      // Custom domains for the API and short links (DNS must be on Cloudflare).
+      "routes": [
+        { "pattern": "api.qrforge.example", "custom_domain": true },
+        { "pattern": "q.qrforge.example", "custom_domain": true },
+        // Cloudflare for SaaS (customer domains) needs a zone route "*/*" → this worker, set up ONLY together with
+        // the "Worker: None" routes for the apex and www (README, "Custom domains") — otherwise the Hostinger site
+        // goes to the worker. Once you have done that, you may version the wildcard here instead of the dashboard:
+        //   { "pattern": "*/*", "zone_name": "qrforge.example" },
+        // Note: as soon as a plain (non custom-domain) route is listed here, `wrangler deploy` replaces ALL of this
+        // worker's zone routes with this list, so never rely on dashboard-only routes for this worker after that.
+      ],
+    },
+  },
+}

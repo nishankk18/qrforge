@@ -1,0 +1,81 @@
+---
+/**
+ * Help-center header (Help / HelpArticle / HelpContact mockups): brand, "Help center", optional compact search
+ * (submits to /help/?q=…, where the full search runs), Contact support and Go to app.
+ */
+import { Icon } from '../../app/ui/Icon';
+import BrandLink from './BrandLink.astro';
+import { APP_URL_PATH, CONTACT_URL, CONTAINER } from './site';
+
+interface Props {
+  /** Show the compact search box (hidden on /help itself, which has the big one). */
+  showSearch?: boolean;
+}
+const { showSearch = true } = Astro.props;
+const onContact = Astro.url.pathname.startsWith(CONTACT_URL);
+---
+
+<header class="border-b border-line bg-paper">
+  <div class:list={[CONTAINER, 'flex min-h-[72px] flex-wrap items-center gap-x-4 gap-y-2 py-3 md:flex-nowrap md:py-0']}>
+    <BrandLink size="sm" />
+    <a
+      href="/help/"
+      class="inline-flex min-h-11 items-center border-l border-line-2 pl-3.5 text-base text-body no-underline hover:text-accent-ink hover:underline"
+      >Help center</a
+    >
+
+    <div class="ml-auto flex items-center gap-3 md:gap-5">
+      {
+        showSearch && (
+          <form role="search" action="/help/" method="get" class="hidden md:flex">
+            <label for="help-header-search" class="sr-only">
+              Search help articles
+            </label>
+            <div class="relative">
+              <Icon
+                name="search"
+                size={18}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+              />
+              <input
+                id="help-header-search"
+                name="q"
+                type="search"
+                placeholder="Search help"
+                autocomplete="off"
+                maxlength="200"
+                class="h-[42px] w-[220px] rounded-control border border-line-2 bg-surface pr-3 pl-9 text-[15px] text-ink placeholder:text-muted lg:w-[300px]"
+              />
+            </div>
+          </form>
+        )
+      }
+      {
+        showSearch && (
+          <a
+            href="/help/#search"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-control text-ink hover:bg-surface hover:text-ink md:hidden"
+            aria-label="Search help articles"
+          >
+            <Icon name="search" size={20} />
+          </a>
+        )
+      }
+      {
+        !onContact && (
+          <a
+            href={CONTACT_URL}
+            class="hidden min-h-11 items-center text-[15px] text-ink no-underline hover:text-accent-ink hover:underline sm:inline-flex"
+          >
+            Contact support
+          </a>
+        )
+      }
+      <a
+        href={APP_URL_PATH}
+        class="inline-flex h-[42px] items-center rounded-control bg-ink px-4 text-[15px] font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+        >Go to app</a
+      >
+    </div>
+  </div>
+</header>

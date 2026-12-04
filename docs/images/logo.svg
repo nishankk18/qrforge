@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">QRForge logo</title>
+  <!-- Tile -->
+  <rect width="512" height="512" rx="116" fill="#17171B"/>
+  <!-- Three finder "eyes" (the corners every QR code has) -->
+  <g fill="none" stroke="#F5F3EC" stroke-width="26">
+    <rect x="109" y="109" width="114" height="114" rx="26"/>
+    <rect x="289" y="109" width="114" height="114" rx="26"/>
+    <rect x="109" y="289" width="114" height="114" rx="26"/>
+  </g>
+  <g fill="#F5F3EC">
+    <rect x="140" y="140" width="52" height="52" rx="12"/>
+    <rect x="320" y="140" width="52" height="52" rx="12"/>
+    <rect x="140" y="320" width="52" height="52" rx="12"/>
+    <!-- data modules -->
+    <rect x="296" y="296" width="44" height="44" rx="10"/>
+  </g>
+  <!-- the "live" module: dynamic codes can change after printing -->
+  <rect x="352" y="352" width="56" height="56" rx="12" fill="#F2B544"/>
+</svg>

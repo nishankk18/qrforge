@@ -1,0 +1,73 @@
+---
+/** Acceptable use policy template: what codes, links and landing pages may not be used for, and how we enforce it. */
+import { BRAND } from '@qrforge/shared';
+import { contactUrlFor } from '../../components/site/site';
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const name = BRAND.name;
+const reportUrl = contactUrlFor('abuse');
+---
+
+<LegalLayout
+  title="Acceptable use policy"
+  description={`What you may not use ${name} QR codes, short links and landing pages for, and how to report abuse.`}
+  summary={`People trust a QR code before they can see where it goes. To protect them, these rules apply to every code, short link, landing page and file hosted on ${name}.`}
+>
+  <h2 id="prohibited">1. Not allowed</h2>
+  <p>You may not use {name} to create, link to, host or promote:</p>
+  <ul>
+    <li><strong>Phishing and fraud:</strong> pages that collect passwords, payment details or personal data under false pretences, fake invoices or parking fines, investment or crypto scams, fake giveaways.</li>
+    <li><strong>Malware:</strong> viruses, spyware, unwanted software, or links that start a download or install without a clear, honest explanation.</li>
+    <li><strong>Deceptive redirects:</strong> hiding a harmful destination behind a code, changing a destination to something harmful after it has been reviewed or printed, or using smart-redirect rules to show different content to reviewers than to everyone else.</li>
+    <li><strong>Impersonation:</strong> pretending to be another person, business, government body or brand, or placing codes over someone else's codes (for example on parking meters or restaurant tables).</li>
+    <li><strong>Illegal content and goods:</strong> anything illegal where you or your audience are, including sexual content involving minors, content that sells illegal drugs or weapons, or that facilitates human trafficking.</li>
+    <li><strong>Harm to people:</strong> harassment, threats, doxxing, content that promotes violence, terrorism or self-harm, or hateful content targeting protected groups.</li>
+    <li><strong>Sexually explicit content</strong> [or: only behind a clear age gate, if you decide to allow it].</li>
+    <li><strong>Infringement:</strong> content that infringes copyright, trademarks or other rights, including pirated software or media.</li>
+    <li><strong>Spam:</strong> unsolicited bulk messages, or codes placed on property without the owner's permission.</li>
+    <li><strong>Unlawful tracking:</strong> collecting personal data without a lawful basis, or adding tracking pixels without the consent your visitors' laws require.</li>
+  </ul>
+
+  <h2 id="platform">2. Protecting the service</h2>
+  <p>You also may not:</p>
+  <ul>
+    <li>probe, scan or test the security of {name} without our written permission;</li>
+    <li>overload the service, generate artificial scans, or scrape it by automated means;</li>
+    <li>get around plan limits, trials, rate limits or blocks, for example by creating several accounts;</li>
+    <li>resell or white-label {name} without an agreement with us;</li>
+    <li>upload files designed to exploit software, or files you do not have the right to share.</li>
+  </ul>
+
+  <h2 id="enforcement">3. What we do about abuse</h2>
+  <p>
+    We check destination links against lists of known harmful sites and review reports we receive. If we find content
+    that breaks this policy we may, depending on how serious it is:
+  </p>
+  <ul>
+    <li>block the code, so scans show a notice page instead of the destination (only possible for dynamic codes: a static code does not use our service once it is printed, so nobody can switch it off);</li>
+    <li>remove files or landing-page content;</li>
+    <li>pause or close the workspace or account, without refund for serious or repeated abuse;</li>
+    <li>report illegal activity to the authorities where the law requires or allows it.</li>
+  </ul>
+  <p>
+    Where people are at risk we act first and explain afterwards. If you think we made a mistake, reply to our message or
+    <a href={contactUrlFor('abuse')}>contact us</a> and we will review it.
+  </p>
+
+  <h2 id="report">4. Report a code</h2>
+  <p>
+    If a code or page created with {name} looks harmful, please tell us. Every hosted landing page has a "Report this page"
+    link in its footer, or you can use our <a href={reportUrl}>abuse report form</a>. Include the short link (printed under
+    many codes or shown when you scan) and what you saw. We review reports about phishing and malware first.
+  </p>
+  <p>
+    For copyright or trademark complaints, include your contact details, the work or mark concerned, the link in question
+    and a statement that you are the rights holder or authorised to act for them. [Add your DMCA agent or notice-and-action
+    contact details if required in your jurisdiction.]
+  </p>
+
+  <h2 id="changes">5. Changes</h2>
+  <p>
+    We may update this policy as new kinds of abuse appear. The current version is always on this page. Contact: [EMAIL].
+  </p>
+</LegalLayout>

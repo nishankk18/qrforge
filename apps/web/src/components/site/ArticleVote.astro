@@ -1,0 +1,125 @@
+---
+/**
+ * "Was this article helpful?" (HelpArticle.dc.html). Posts `{slug, helpful}` to `${PUBLIC_API_URL}/api/support/votes`
+ * (ArticleVoteInputSchema). The choice is remembered in localStorage so a reader votes once per article.
+ * Without JavaScript the buttons are hidden and only the contact link shows.
+ */
+import { API_URL, contactUrlFor } from './site';
+
+interface Props {
+  /** `<topic>/<slug>` */
+  slug: string;
+  /** Contact-form topic for the "still need help" link. */
+  ticketTopic?: string;
+}
+const { slug, ticketTopic } = Astro.props;
+const contactHref = contactUrlFor(ticketTopic);
+---
+
+<div class="flex flex-col gap-3" data-article-vote data-slug={slug} data-endpoint={`${API_URL}/api/support/votes`}>
+  <div
+    class="flex flex-col gap-3 rounded-card border border-line bg-surface px-5 py-5 sm:flex-row sm:items-center sm:px-[22px]"
+    role="group"
+    aria-labelledby="vote-question"
+    data-vote-box
+    hidden
+  >
+    <span id="vote-question" class="flex-1 text-base font-semibold">Was this article helpful?</span>
+    <div class="flex gap-3">
+      <button type="button" class="vote-btn" data-vote="yes" aria-pressed="false">Yes</button>
+      <button type="button" class="vote-btn" data-vote="no" aria-pressed="false">No</button>
+    </div>
+  </div>
+  <p class="m-0 text-sm text-accent-ink" role="status" aria-live="polite" data-vote-status></p>
+  <p class="m-0 text-[15px] text-body" data-vote-contact>
+    Still need help? <a href={contactHref}>Contact support</a> and a person will reply by email.
+  </p>
+</div>
+
+<style>
+  .vote-btn {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font: 600 15px var(--font-sans);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-line-2);
+  }
+  .vote-btn:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .vote-btn[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: #ffffff;
+    border-color: var(--color-ink);
+  }
+  .vote-btn:disabled {
+    cursor: default;
+  }
+  .vote-btn:disabled:not([aria-pressed='true']) {
+    opacity: 0.6;
+  }
+</style>
+
+<script>
+  const STORAGE_PREFIX = 'qf-help-vote:';
+
+  const readVote = (slug: string): string | null => {
+    try {
+      return window.localStorage.getItem(STORAGE_PREFIX + slug);
+    } catch {
+      return null;
+    }
+  };
+  const saveVote = (slug: string, vote: string) => {
+    try {
+      window.localStorage.setItem(STORAGE_PREFIX + slug, vote);
+    } catch {
+      // private mode / storage blocked: the vote still counted on the server
+    }
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-article-vote]')) {
+    const slug = root.dataset.slug ?? '';
+    const endpoint = root.dataset.endpoint ?? '';
+    const box = root.querySelector<HTMLElement>('[data-vote-box]')!;
+    const status = root.querySelector<HTMLElement>('[data-vote-status]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-vote]')];
+    box.hidden = false;
+
+    const showVoted = (vote: string) => {
+      for (const b of buttons) {
+        b.disabled = true;
+        b.setAttribute('aria-pressed', String(b.dataset.vote === vote));
+      }
+      status.textContent =
+        vote === 'yes' ? 'Thanks for the feedback.' : 'Thanks for telling us. We will use it to improve this article.';
+    };
+
+    const previous = readVote(slug);
+    if (previous === 'yes' || previous === 'no') showVoted(previous);
+
+    for (const button of buttons) {
+      button.addEventListener('click', async () => {
+        const vote = button.dataset.vote === 'yes' ? 'yes' : 'no';
+        for (const b of buttons) b.disabled = true;
+        status.textContent = 'Sending…';
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, helpful: vote === 'yes' }),
+            credentials: 'omit',
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          saveVote(slug, vote);
+          showVoted(vote);
+        } catch {
+          for (const b of buttons) b.disabled = false;
+          status.textContent = 'We could not save your answer. Please try again in a moment.';
+        }
+      });
+    }
+  }
+</script>

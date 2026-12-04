@@ -1,0 +1,283 @@
+---
+/** /features — what the product does, section by section, with plan availability derived from the shared plans. */
+import { MAX_TAGS } from '@qrforge/shared/api';
+import { DOT_STYLE_LABELS, FRAME_STYLE_LABELS } from '@qrforge/shared/design';
+import { PLAN_IDS, PLANS, TRIAL_DAYS, formatLimit, type FeatureKey } from '@qrforge/shared/plans';
+import { Icon } from '../app/ui/Icon';
+import { HOSTED_TYPE_COUNT, QR_TYPE_COUNT, availabilityLabel } from '../components/site/marketing';
+import { joinNames } from '../components/site/pricing';
+import { breadcrumbLd } from '../components/site/seo';
+import { CONTAINER, SIGNUP_URL, TRIAL_CTA_LABEL } from '../components/site/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const site = Astro.site!;
+
+type IconName = Parameters<typeof Icon>[0]['name'];
+
+interface Item {
+  title: string;
+  body: string;
+  /** Plan feature that gates it; omitted = every plan. */
+  feature?: FeatureKey;
+  /** Overrides the availability line (for things gated by a limit rather than a feature flag). */
+  availability?: string;
+}
+interface Section {
+  id: string;
+  icon: IconName;
+  title: string;
+  intro: string;
+  items: Item[];
+}
+
+const seatsText = PLAN_IDS.map((id) => `${PLANS[id].name} ${formatLimit(PLANS[id].limits.seats)}`).join(', ');
+const maxBulkRows = Math.max(...PLAN_IDS.map((id) => PLANS[id].limits.bulkRows));
+const fullAnalyticsMonths = Math.round(
+  Math.max(...PLAN_IDS.filter((id) => PLANS[id].features.analytics === 'full').map((id) => PLANS[id].limits.analyticsDays)) / 30.5,
+);
+
+const dotStyles = joinNames(Object.values(DOT_STYLE_LABELS).map((l) => l.toLowerCase()));
+const frames = Object.entries(FRAME_STYLE_LABELS)
+  .filter(([k]) => k !== 'none')
+  .map(([, l]) => l.toLowerCase());
+const frameList = `${frames.slice(0, -1).join(', ')} or ${frames[frames.length - 1]}`;
+const teamPlans = PLAN_IDS.filter((id) => (PLANS[id].limits.seats ?? Infinity) > 1);
+const teamAvailability =
+  teamPlans.length === PLAN_IDS.length
+    ? 'All plans'
+    : teamPlans.length === 1
+      ? `${PLANS[teamPlans[0]].name} plan`
+      : `${PLANS[teamPlans[0]].name} and up`;
+
+const sections: Section[] = [
+  {
+    id: 'dynamic',
+    icon: 'refresh',
+    title: 'Dynamic codes',
+    intro: 'Print once, change later. A dynamic code opens a short link, so you can update where it goes without reprinting.',
+    items: [
+      { title: 'Change the destination', body: 'Point a printed code at a new page in seconds. The pattern stays the same.' },
+      { title: 'Pause and restore', body: 'Turn a code off for a while and back on again. Paused codes show a short notice page.' },
+      {
+        title: 'Passwords, expiry dates and scan limits',
+        body: 'Protect a code with a password, stop it on a date, or after a number of scans.',
+        feature: 'passwordExpiry',
+      },
+      {
+        title: 'Smart redirects',
+        body: 'Send scans to different pages by country, device, language or time of day, or split traffic for A/B tests.',
+        feature: 'smartRedirects',
+      },
+      {
+        title: 'Your own short domain',
+        body: 'Use a domain like go.yourbrand.com for your short links.',
+        feature: 'customDomain',
+      },
+      { title: 'Custom link endings', body: 'Choose readable short links such as /spring-menu.', feature: 'customSlug' },
+    ],
+  },
+  {
+    id: 'designer',
+    icon: 'palette',
+    title: 'Brand designer',
+    intro: 'Make codes that look like your brand and still scan reliably.',
+    items: [
+      { title: 'Colors and gradients', body: 'Pick foreground, background and eye colors, or use a gradient.' },
+      { title: 'Shapes', body: `Dot styles (${dotStyles}) and separate styles for the corner eyes.` },
+      {
+        title: 'Logos and frames',
+        body: `Add your logo in the middle and a frame (${frameList}) with a call to action.`,
+      },
+      {
+        title: 'Scannability check',
+        body: 'We warn you about low contrast or risky settings and test that the design still decodes.',
+      },
+      {
+        title: 'Print-ready downloads',
+        body: 'PNG in several sizes, plus SVG, PDF and EPS vector files that stay sharp at any size.',
+      },
+      { title: 'Saved designs and brand kit', body: 'Save a design once and apply it to new codes.', feature: 'templates' },
+    ],
+  },
+  {
+    id: 'landing-pages',
+    icon: 'smartphone',
+    title: 'Hosted landing pages',
+    intro: `${HOSTED_TYPE_COUNT} of the ${QR_TYPE_COUNT} code types open a fast mobile page that we host, so you do not need a website.`,
+    items: [
+      { title: 'Menus, vCards and PDFs', body: 'Restaurant menus, digital business cards, brochures and price lists.' },
+      { title: 'Links, social and app stores', body: 'A link list, all your profiles, or the right app store for each phone.' },
+      { title: 'Coupons, events and feedback', body: 'Offer a deal, share event details with a calendar file, or collect ratings.' },
+      { title: 'Your color', body: 'Each page uses your chosen theme color and loads quickly on mobile networks.' },
+      {
+        title: 'No "Made with" footer',
+        body: 'Remove our small footer credit from your landing pages.',
+        feature: 'removeBranding',
+      },
+    ],
+  },
+  {
+    id: 'analytics',
+    icon: 'chart',
+    title: 'Scan analytics',
+    intro: 'See when, where and on which devices your codes are scanned.',
+    items: [
+      {
+        title: 'Scans over time',
+        body: `Totals, countries and devices for the last ${PLANS.starter.limits.analyticsDays} days on every plan.`,
+      },
+      {
+        title: 'Full analytics',
+        body: `Unique visitors, cities, operating systems, browsers, languages, hours and weekdays, for up to ${fullAnalyticsMonths} months.`,
+        feature: 'analytics',
+      },
+      { title: 'CSV export', body: 'Download raw scan data for your own reports.', feature: 'csvExport' },
+      {
+        title: 'UTM tags and tracking pixels',
+        body: 'Add campaign tags to links and fire Meta or Google pixels on your landing pages.',
+        feature: 'utmPixels',
+      },
+    ],
+  },
+  {
+    id: 'teams',
+    icon: 'users',
+    title: 'Teams and folders',
+    intro: 'Work together and keep large collections tidy.',
+    items: [
+      {
+        title: 'Roles',
+        availability: teamAvailability,
+        body: 'Invite teammates as admins, editors or viewers. Viewers can see codes and stats but cannot change them.',
+      },
+      { title: 'Folders and search', body: 'Group codes by client, venue or location and find them quickly.', feature: 'folders' },
+      {
+        title: 'Seats',
+        body: `Users per plan: ${seatsText}.`,
+      },
+    ],
+  },
+  {
+    id: 'bulk',
+    icon: 'layers',
+    title: 'Bulk creation',
+    intro: 'Create a whole print run from one spreadsheet.',
+    items: [
+      {
+        title: 'Upload a CSV',
+        body: `Map your columns, check every row before creating, and get up to ${formatLimit(maxBulkRows)} codes per upload.`,
+        feature: 'bulk',
+      },
+      { title: 'Download as ZIP', body: 'Get every code as a PNG or SVG file in one ZIP.', feature: 'bulk' },
+      {
+        title: 'Tags',
+        body: `Label each code with up to ${MAX_TAGS} tags from your spreadsheet, such as a campaign, then filter your list by tag.`,
+        feature: 'bulk',
+      },
+    ],
+  },
+  {
+    id: 'privacy',
+    icon: 'shield',
+    title: 'Privacy by design',
+    intro: 'Useful statistics without tracking the people who scan your codes.',
+    items: [
+      { title: 'No IP addresses stored', body: 'We use the approximate location of a scan, never the address itself.' },
+      {
+        title: 'Anonymous daily visitor IDs',
+        body: 'Unique scans are counted with a one-way hash that changes every day, so visitors cannot be followed over time.',
+      },
+      { title: 'No cookies on scan pages', body: 'Redirects and landing pages do not set tracking cookies of their own.' },
+      { title: 'Passwordless sign-in', body: 'Sign in with an email link or Google. There is no password to leak.' },
+    ],
+  },
+];
+---
+
+<SiteLayout
+  title="Features"
+  description="Dynamic QR codes you can edit after printing, a brand designer with print-ready downloads, hosted landing pages, scan analytics, teams, bulk creation and privacy-friendly tracking."
+  jsonLd={[breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'Features' }], '/features/')]}
+>
+  <div class:list={[CONTAINER, 'flex flex-col gap-6 py-14 lg:py-[72px]']}>
+    <header class="flex max-w-[820px] flex-col gap-4">
+      <p class="m-0 font-mono text-sm font-medium tracking-[0.06em] text-muted">FEATURES</p>
+      <h1 class="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.02em] sm:text-[56px]">
+        Everything a printed code needs.
+      </h1>
+      <p class="m-0 text-lg leading-[1.55] text-body">
+        From the first design to the last scan. Start with a {TRIAL_DAYS}-day free trial, no card needed.
+      </p>
+    </header>
+    <nav aria-label="Feature sections" class="mt-2">
+      <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+        {
+          sections.map((s) => (
+            <li>
+              <a
+                href={`#${s.id}`}
+                class="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] font-medium text-ink no-underline hover:border-line-2 hover:text-accent-ink"
+              >
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  {
+    sections.map((s, i) => (
+      <section
+        id={s.id}
+        aria-labelledby={`${s.id}-heading`}
+        class:list={['scroll-mt-4 border-t border-line', i % 2 === 0 ? 'bg-surface' : 'bg-paper']}
+      >
+        <div class:list={[CONTAINER, 'grid gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16']}>
+          <div class="flex flex-col gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-[12px] bg-accent-soft text-accent-ink">
+              <Icon name={s.icon} size={22} />
+            </span>
+            <h2 id={`${s.id}-heading`} class="m-0 text-[28px] font-bold sm:text-[34px]">
+              {s.title}
+            </h2>
+            <p class="m-0 text-[17px] leading-[1.55] text-body">{s.intro}</p>
+          </div>
+          <ul class="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-7 p-0 sm:grid-cols-2">
+            {s.items.map((item) => (
+              <li class="flex flex-col gap-1.5">
+                <h3 class="m-0 font-sans text-lg font-semibold tracking-normal">{item.title}</h3>
+                <p class="m-0 text-[15px] leading-[1.55] text-body">{item.body}</p>
+                <p class="m-0 mt-1 text-[13px] font-semibold text-accent-ink">
+                  {item.availability ?? (item.feature ? availabilityLabel(item.feature) : 'All plans')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <section aria-labelledby="features-cta" class="on-dark bg-ink text-white">
+    <div class:list={[CONTAINER, 'flex flex-col items-start gap-6 py-14 lg:flex-row lg:items-center lg:justify-between']}>
+      <div class="flex flex-col gap-2">
+        <h2 id="features-cta" class="m-0 text-[28px] font-bold sm:text-[36px]">See it with your own codes.</h2>
+        <p class="m-0 text-[#D8D6CF]">No card needed. Compare plans any time.</p>
+      </div>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          href={SIGNUP_URL}
+          class="inline-flex h-12 items-center justify-center rounded-[12px] bg-amber px-6 font-semibold text-ink no-underline hover:bg-[#F5C569] hover:text-ink"
+          >{TRIAL_CTA_LABEL}</a
+        >
+        <a
+          href="/pricing/"
+          class="inline-flex h-12 items-center justify-center rounded-[12px] border-[1.5px] border-white px-6 font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+          >See pricing</a
+        >
+      </div>
+    </div>
+  </section>
+</SiteLayout>

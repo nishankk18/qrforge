@@ -1,0 +1,152 @@
+---
+/**
+ * Plan cards with the Yearly / Monthly switch (Pricing.dc.html). Yearly is selected by default.
+ *
+ * The switch is a real radio group. CSS `:has()` swaps the prices without any JavaScript; a few lines of script
+ * mirror the choice into `data-interval` for browsers without `:has()`. Both prices are in the HTML, so the page
+ * never flashes or shifts.
+ */
+import { PLAN_IDS, PLANS } from '@qrforge/shared/plans';
+import { Icon } from '../../app/ui/Icon';
+import { YEARLY_DISCOUNT_LABEL, intervalPrice, planBullets } from './pricing';
+import { signupUrlFor } from './site';
+
+const plans = PLAN_IDS.map((id) => ({
+  plan: PLANS[id],
+  month: intervalPrice(PLANS[id], 'month'),
+  year: intervalPrice(PLANS[id], 'year'),
+  bullets: planBullets(id),
+}));
+---
+
+<div class="pricing flex flex-col gap-10" data-pricing data-interval="year">
+  <fieldset class="m-0 flex justify-center border-0 p-0">
+    <legend class="sr-only">Billing period</legend>
+    <div class="inline-flex rounded-[12px] bg-sand p-1">
+      <label class="interval-option">
+        <input type="radio" name="billing-interval" value="year" checked class="sr-only" />
+        <span>Yearly · save {YEARLY_DISCOUNT_LABEL}</span>
+      </label>
+      <label class="interval-option">
+        <input type="radio" name="billing-interval" value="month" class="sr-only" />
+        <span>Monthly</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+    {
+      plans.map(({ plan, month, year, bullets }) => {
+        const dark = !!plan.recommended;
+        return (
+          <section
+            aria-labelledby={`plan-${plan.id}`}
+            class:list={[
+              'flex flex-col gap-3.5 rounded-sheet p-7 sm:p-8',
+              dark ? 'on-dark bg-ink text-white' : 'border border-line bg-surface text-ink',
+            ]}
+          >
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id={`plan-${plan.id}`} class="m-0 font-sans text-2xl font-semibold tracking-normal">
+                {plan.name}
+              </h2>
+              {plan.recommended && (
+                <span class="rounded-full bg-amber px-2.5 py-1 text-xs font-semibold text-ink">Most popular</span>
+              )}
+            </div>
+            <p class:list={['m-0 text-[15px]', dark ? 'text-[#C9C7BF]' : 'text-muted']}>{plan.tagline}</p>
+            <p class="m-0 flex flex-wrap items-baseline gap-1.5">
+              <span class="font-display text-[48px] leading-none font-bold tracking-[-0.02em] sm:text-[56px]">
+                <span data-show="year">{year.perMonth}</span>
+                <span data-show="month">{month.perMonth}</span>
+              </span>
+              <span class:list={['text-base', dark ? 'text-[#C9C7BF]' : 'text-muted']}>/ month</span>
+            </p>
+            <p class:list={['m-0 min-h-5 text-sm', dark ? 'text-[#C9C7BF]' : 'text-muted']}>
+              <span data-show="year">{year.billed}</span>
+              <span data-show="month">{month.billed}</span>
+            </p>
+            <a
+              href={signupUrlFor(plan.id)}
+              class:list={[
+                'mt-1 flex h-[50px] items-center justify-center rounded-[12px] text-base font-semibold no-underline',
+                dark
+                  ? 'bg-amber text-ink hover:bg-[#F5C569] hover:text-ink'
+                  : 'bg-accent text-white hover:bg-accent-ink hover:text-white',
+              ]}
+            >
+              Start free trial<span class="sr-only"> of {plan.name}</span>
+            </a>
+            <ul class="m-0 mt-2 flex list-none flex-col gap-3 p-0 text-[15px]">
+              {bullets.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <Icon
+                    name="check"
+                    size={18}
+                    strokeWidth={2.2}
+                    className={dark ? 'mt-0.5 text-amber' : 'mt-0.5 text-accent'}
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+</div>
+
+<style>
+  .interval-option {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-body);
+    cursor: pointer;
+    user-select: none;
+  }
+  .interval-option:has(input:checked),
+  .interval-option[data-checked] {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .interval-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Price swap: default yearly; :has() works without JS, data-interval is the scripted fallback. */
+  .pricing [data-show='month'] {
+    display: none;
+  }
+  .pricing:has(input[value='month']:checked) [data-show='month'],
+  .pricing[data-interval='month'] [data-show='month'] {
+    display: inline;
+  }
+  .pricing:has(input[value='month']:checked) [data-show='year'],
+  .pricing[data-interval='month'] [data-show='year'] {
+    display: none;
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pricing]')) {
+    const sync = () => {
+      const checked = root.querySelector<HTMLInputElement>('input[name="billing-interval"]:checked');
+      root.dataset.interval = checked?.value === 'month' ? 'month' : 'year';
+      // selected-state styling for browsers without :has()
+      for (const input of root.querySelectorAll<HTMLInputElement>('input[name="billing-interval"]')) {
+        input.closest('label')?.toggleAttribute('data-checked', input.checked);
+      }
+    };
+    root.addEventListener('change', sync);
+    sync(); // restores the right prices after back/forward navigation
+  }
+</script>

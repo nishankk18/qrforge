@@ -1,0 +1,27 @@
+{
+  "name": "@qrforge/shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api/index.ts",
+    "./api/*": "./src/api/*.ts",
+    "./brand": "./src/brand.ts",
+    "./tokens": "./src/tokens.ts",
+    "./plans": "./src/plans.ts",
+    "./qr-types": "./src/qr-types.ts",
+    "./design": "./src/design.ts",
+    "./rules": "./src/rules.ts",
+    "./tracking": "./src/tracking.ts",
+    "./utils": "./src/utils.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  }
+}

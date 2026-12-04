@@ -1,0 +1,86 @@
+---
+/**
+ * Legal documents: title, effective date, the "needs a lawyer's review" notice, a document switcher and the text.
+ * Content is plain HTML in the page (`<h2 id>` sections); bracketed [PLACEHOLDERS] must be filled in before launch.
+ */
+import { breadcrumbLd } from '../components/site/seo';
+import { CONTAINER, PROSE } from '../components/site/site';
+import SiteLayout from './SiteLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Short intro under the title. */
+  summary: string;
+}
+const { title, description, summary } = Astro.props;
+const site = Astro.site!;
+const path = Astro.url.pathname;
+
+const docs = [
+  { href: '/legal/privacy/', label: 'Privacy policy' },
+  { href: '/legal/terms/', label: 'Terms of service' },
+  { href: '/legal/dpa/', label: 'Data processing agreement' },
+  { href: '/legal/acceptable-use/', label: 'Acceptable use policy' },
+];
+const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+---
+
+<SiteLayout
+  title={title}
+  description={description}
+  jsonLd={[breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: title }], path)]}
+>
+  <div class:list={[CONTAINER, 'grid gap-10 py-12 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16 lg:py-16']}>
+    <nav aria-label="Legal documents" class="lg:sticky lg:top-6 lg:self-start">
+      <p class="m-0 mb-2 px-3 text-xs font-semibold tracking-[0.06em] text-muted">LEGAL</p>
+      <ul class="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
+        {
+          docs.map((d) => {
+            const active = norm(path) === d.href;
+            return (
+              <li>
+                <a
+                  href={d.href}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'flex min-h-11 items-center rounded-control px-3 no-underline',
+                    active ? 'border border-line bg-surface font-semibold text-ink' : 'text-body hover:bg-surface hover:text-ink',
+                  ]}
+                >
+                  {d.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <article class="flex max-w-[780px] min-w-0 flex-col gap-6">
+      <header class="flex flex-col gap-3">
+        <h1 class="m-0 text-[36px] leading-[1.1] font-bold tracking-[-0.01em] sm:text-[44px]">{title}</h1>
+        <p class="m-0 text-sm text-muted">Effective date: [EFFECTIVE DATE] · Last updated: [LAST UPDATED]</p>
+        <p class="m-0 text-lg leading-[1.6] text-body">{summary}</p>
+      </header>
+
+      <aside
+        class="flex gap-3.5 rounded-card bg-warn-soft px-5 py-4 text-[15px] leading-[1.55] text-warn-ink"
+        aria-label="Draft notice"
+      >
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 shrink-0" aria-hidden="true"
+          ><circle cx="11" cy="11" r="9"></circle><path d="M11 6.5v5.5M11 15.5v.5"></path></svg
+        >
+        <p class="m-0">
+          <strong>Template, not legal advice.</strong> This document is a starting point written for how this product works.
+          It must be reviewed by a qualified lawyer and every bracketed placeholder, such as [COMPANY LEGAL NAME], filled in
+          before launch.
+        </p>
+      </aside>
+
+      <div class={PROSE}>
+        <slot />
+      </div>
+    </article>
+  </div>
+</SiteLayout>

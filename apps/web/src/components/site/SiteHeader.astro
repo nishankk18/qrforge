@@ -1,0 +1,127 @@
+---
+/**
+ * Marketing header (Main.dc.html): brand, primary nav, Log in, trial CTA.
+ * Below 1024 px the links move into a <details> disclosure menu, so it works without JavaScript; a few lines of
+ * script only add "Esc / click outside closes it".
+ */
+import { Icon } from '../../app/ui/Icon';
+import BrandLink from './BrandLink.astro';
+import { CONTAINER, LOGIN_URL, PRIMARY_NAV, SIGNUP_URL, TRIAL_CTA_LABEL, isActivePath } from './site';
+
+const current = Astro.url.pathname;
+---
+
+<header class="relative z-30 border-b border-line bg-paper">
+  <div class:list={[CONTAINER, 'flex h-[76px] items-center gap-6 lg:gap-10']}>
+    <BrandLink />
+
+    <nav aria-label="Primary" class="hidden flex-1 lg:block">
+      <ul class="m-0 flex list-none items-center gap-7 p-0 text-[15px]">
+        {
+          PRIMARY_NAV.map((link) => {
+            const active = isActivePath(current, link.href);
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 items-center text-ink no-underline hover:text-accent-ink hover:underline',
+                    active && 'font-semibold underline decoration-2 underline-offset-8',
+                  ]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden items-center gap-6 lg:flex">
+      <a href={LOGIN_URL} class="inline-flex min-h-11 items-center text-[15px] text-ink no-underline hover:text-accent-ink hover:underline"
+        >Log in</a
+      >
+      <a
+        href={SIGNUP_URL}
+        class="inline-flex h-11 items-center rounded-control bg-ink px-5 text-[15px] font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+        >{TRIAL_CTA_LABEL}</a
+      >
+    </div>
+
+    <details class="site-menu ml-auto lg:hidden" data-site-menu>
+      <summary
+        class="flex h-11 cursor-pointer list-none items-center gap-2 rounded-control border border-line-2 bg-surface px-3.5 text-[15px] font-semibold text-ink select-none [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="menu" size={20} className="menu-open-icon" />
+        <Icon name="x" size={20} className="menu-close-icon" />
+        <span>Menu</span>
+      </summary>
+      <div
+        class="absolute inset-x-0 top-full border-b border-line bg-paper shadow-pop"
+      >
+        <div class:list={[CONTAINER, 'flex flex-col gap-1 py-4']}>
+          <nav aria-label="Main menu">
+            <ul class="m-0 flex list-none flex-col p-0">
+              {
+                PRIMARY_NAV.map((link) => {
+                  const active = isActivePath(current, link.href);
+                  return (
+                    <li>
+                      <a
+                        href={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        class:list={[
+                          'flex min-h-12 items-center rounded-control px-3 text-[17px] text-ink no-underline hover:bg-surface hover:text-ink',
+                          active && 'bg-surface font-semibold',
+                        ]}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </nav>
+          <div class="mt-3 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+            <a
+              href={SIGNUP_URL}
+              class="inline-flex h-12 items-center justify-center rounded-control bg-ink px-5 text-base font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+              >{TRIAL_CTA_LABEL}</a
+            >
+            <a
+              href={LOGIN_URL}
+              class="inline-flex h-12 items-center justify-center rounded-control border-[1.5px] border-ink px-5 text-base font-semibold text-ink no-underline hover:bg-surface hover:text-ink"
+              >Log in</a
+            >
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-menu:not([open]) :global(.menu-close-icon),
+  .site-menu[open] :global(.menu-open-icon) {
+    display: none;
+  }
+</style>
+
+<script>
+  // Progressive enhancement for the <details> menu: Esc and outside clicks close it.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-site-menu]');
+  if (menu) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    });
+  }
+</script>

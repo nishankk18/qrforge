@@ -1,0 +1,81 @@
+---
+/** /pricing — plans from the shared PLANS (Pricing.dc.html), comparison table, Enterprise row and FAQ. */
+import { TRIAL_DAYS, TRIAL_PLAN, PLANS } from '@qrforge/shared/plans';
+import ComparisonTable from '../components/site/ComparisonTable.astro';
+import Faq from '../components/site/Faq.astro';
+import PricingCards from '../components/site/PricingCards.astro';
+import { STATIC_TYPES_TEXT } from '../components/site/plan-rules';
+import { lowestMonthlyPrice, pricingFaq } from '../components/site/pricing';
+import { breadcrumbLd, faqPageLd, softwareApplicationLd } from '../components/site/seo';
+import { CONTAINER, contactUrlFor } from '../components/site/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const site = Astro.site!;
+const faq = pricingFaq();
+const description = `Plans from ${lowestMonthlyPrice()} a month with a ${TRIAL_DAYS}-day free trial and no card needed. Static and dynamic QR codes, scan analytics, bulk creation and custom domains.`;
+---
+
+<SiteLayout
+  title="Pricing"
+  description={description}
+  jsonLd={[
+    softwareApplicationLd(site, description),
+    faqPageLd(faq),
+    breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'Pricing' }], '/pricing/'),
+  ]}
+>
+  <div class:list={[CONTAINER, 'flex flex-col gap-10 py-14 lg:py-[72px]']}>
+    <div class="flex flex-col items-center gap-4 text-center">
+      <h1 class="m-0 max-w-[16ch] text-[40px] leading-[1.05] font-bold tracking-[-0.02em] sm:max-w-none sm:text-5xl lg:text-[60px]">
+        Simple plans. Start with {TRIAL_DAYS} days free.
+      </h1>
+      <p class="m-0 max-w-[720px] text-lg text-body sm:text-[19px]">
+        Your free trial includes {PLANS[TRIAL_PLAN].name} features for {TRIAL_DAYS} days, no card needed. Every plan includes
+        dynamic codes and static {STATIC_TYPES_TEXT} codes, with more of both as you grow.
+      </p>
+    </div>
+
+    <PricingCards />
+
+    <div class="flex flex-col gap-4 rounded-panel border border-line bg-surface px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div class="flex flex-col gap-1">
+        <h2 class="m-0 font-sans text-lg font-semibold tracking-normal">Enterprise</h2>
+        <p class="m-0 text-[15px] text-body">
+          Higher limits, more seats and custom domains, and invoice billing. Tell us what you need.
+        </p>
+      </div>
+      <a
+        href={contactUrlFor('other')}
+        class="inline-flex h-11 shrink-0 items-center justify-center rounded-control border-[1.5px] border-ink px-5 font-semibold text-ink no-underline hover:bg-paper-2 hover:text-ink"
+        >Contact us</a
+      >
+    </div>
+    <p class="m-0 text-center text-[13px] text-muted">
+      Payments, VAT and invoices handled by Polar. Prices in USD. Sales tax or VAT added at checkout where applicable.
+    </p>
+  </div>
+
+  <section aria-labelledby="compare-heading" class="border-t border-line bg-paper-2">
+    <div class:list={[CONTAINER, 'flex flex-col gap-6 py-14 lg:py-16']}>
+      <div class="flex flex-col gap-2">
+        <h2 id="compare-heading" class="m-0 text-3xl font-bold sm:text-4xl">Compare plans</h2>
+        <p class="m-0 text-body">Everything included in each plan. Limits count active codes; codes in the trash do not count.</p>
+      </div>
+      <ComparisonTable />
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="border-t border-line">
+    <div class:list={[CONTAINER, 'grid gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-16']}>
+      <div class="flex flex-col gap-3">
+        <h2 id="faq-heading" class="m-0 text-3xl font-bold sm:text-4xl">Questions about plans</h2>
+        <p class="m-0 text-body">
+          Something else? Read the <a href="/help/billing/">billing articles</a> or <a href={contactUrlFor('billing')}
+            >ask us</a
+          >.
+        </p>
+      </div>
+      <Faq items={faq} id="pricing-faq" />
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,44 @@
+{
+  "name": "qrforge",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "QRForge - QR code SaaS (Astro + React SPA on Hostinger, Hono API on Cloudflare Workers)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n worker,web -c green,blue \"npm run dev -w @qrforge/worker\" \"npm run dev -w @qrforge/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate:local": "npm run db:migrate:local -w @qrforge/worker",
+    "deploy:worker": "npm run deploy -w @qrforge/worker",
+    "postinstall": "node scripts/long-paths.mjs --fix-bins"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.9.9",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.0.2"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "workerd": false,
+    "sharp": false,
+    "core-js": false
+  }
+}

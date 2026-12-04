@@ -1,0 +1,203 @@
+/*
+ * QRForge global styles — Tailwind v4 + design tokens (SPEC §12, mirrored in packages/shared/src/tokens.ts).
+ * Fonts are loaded with a <link> to Google Fonts in each page head (see GOOGLE_FONTS_URL in @qrforge/shared).
+ *
+ * Token utilities: bg-paper, text-ink, border-line, bg-accent, text-accent-ink, bg-warn-soft, text-danger, …
+ * Radii: rounded-control (10px), rounded-card (14px), rounded-panel (16px), rounded-sheet (20px).
+ * Fonts: font-display (Bricolage Grotesque), font-sans (IBM Plex Sans), font-mono (IBM Plex Mono).
+ * Breakpoint: `nav:` = 900px (app shell switches from top bar + drawer to the dark side nav).
+ */
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --color-paper: #f5f3ec;
+  --color-paper-2: #faf9f5;
+  --color-surface: #ffffff;
+  --color-ink: #17171b;
+  --color-ink-2: #2e2e33;
+  --color-body: #45443f;
+  --color-muted: #5b5a57;
+  --color-line: #e2ded3;
+  --color-line-2: #c9c4b6;
+  --color-sand: #e9e6dc;
+  --color-accent: #1f6f50;
+  --color-accent-ink: #154d38;
+  --color-accent-soft: #e3f0e9;
+  --color-amber: #f2b544;
+  --color-warn-soft: #fbebc8;
+  --color-warn-ink: #6b4a07;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+
+  /* dark app navigation (Dashboard mockup) */
+  --color-nav: #17171b;
+  --color-nav-active: #2e2e33;
+  --color-nav-text: #d8d6cf;
+  --color-nav-track: #45454b;
+
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-sheet: 20px;
+
+  --shadow-pop: 0 12px 32px -8px rgb(23 23 27 / 0.18), 0 2px 6px rgb(23 23 27 / 0.08);
+  --shadow-card: 0 1px 2px rgb(23 23 27 / 0.04);
+
+  --breakpoint-nav: 56.25rem;
+
+  --animate-fade-in: fade-in 120ms ease-out;
+  --animate-pop-in: pop-in 140ms ease-out;
+  --animate-slide-in-left: slide-in-left 180ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Scroll containers must contain their absolutely positioned descendants (e.g. .sr-only labels inside wide
+     tables). Otherwise those escape the clip, count toward the page width and make phones zoom out / scroll
+     sideways. In the base layer so an explicit position utility on the same element still wins. */
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-underline-offset: 2px;
+  }
+  a:hover {
+    color: var(--color-accent-ink);
+  }
+
+  /* Visible focus ring everywhere (SPEC §12). */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  /* The dark nav needs a light ring. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-amber);
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  input[type='color'] {
+    padding: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Numeric data uses tabular figures. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pagefind UI (help center search) styled with the tokens. */
+  .pagefind-ui {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--color-accent);
+    --pagefind-ui-text: var(--color-ink);
+    --pagefind-ui-background: var(--color-surface);
+    --pagefind-ui-border: var(--color-line-2);
+    --pagefind-ui-tag: var(--color-sand);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-image-border-radius: 8px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  .pagefind-ui .pagefind-ui__search-input {
+    font-weight: 400;
+  }
+  .pagefind-ui .pagefind-ui__search-input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .pagefind-ui .pagefind-ui__result-link {
+    color: var(--color-ink);
+  }
+  .pagefind-ui .pagefind-ui__result-link:hover {
+    color: var(--color-accent-ink);
+  }
+  .pagefind-ui mark {
+    background: var(--color-warn-soft);
+    color: var(--color-ink);
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}

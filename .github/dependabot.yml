@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # npm workspaces: one entry at the root covers apps/* and packages/* (single package-lock.json).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Minor and patch updates arrive as one PR; each major update gets its own.
+      npm-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

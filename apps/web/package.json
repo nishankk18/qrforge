@@ -1,0 +1,42 @@
+{
+  "name": "@qrforge/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/long-paths.mjs astro dev --port 4321",
+    "build": "astro build && node search-index.mjs && node scripts/check-dist.mjs",
+    "preview": "astro preview --port 4321",
+    "astro": "astro",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.0.0",
+    "@astrojs/sitemap": "^3.7.4",
+    "@qrforge/qr": "*",
+    "@qrforge/shared": "*",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.104.0",
+    "astro": "^7.3.5",
+    "jspdf": "^4.2.1",
+    "jsqr": "^1.4.0",
+    "jszip": "^3.10.2",
+    "papaparse": "^5.7.0",
+    "posthog-js": "^1.434.15",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router": "^7.18.4",
+    "svg2pdf.js": "^2.8.1",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "pagefind": "^1.5.2"
+  }
+}

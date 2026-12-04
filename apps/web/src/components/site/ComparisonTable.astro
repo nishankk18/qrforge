@@ -1,0 +1,77 @@
+---
+/**
+ * Full plan comparison. A real <table> (row + column headers) that scrolls sideways on small screens with the
+ * feature column pinned.
+ */
+import { PLAN_IDS, PLANS } from '@qrforge/shared/plans';
+import { Icon } from '../../app/ui/Icon';
+import { comparisonGroups, intervalPrice } from './pricing';
+
+const groups = comparisonGroups();
+---
+
+<div class="overflow-x-auto rounded-panel border border-line bg-surface" tabindex="0" role="region" aria-labelledby="compare-heading">
+  <table class="w-full min-w-[640px] border-collapse text-left text-[15px]">
+    <caption class="sr-only">Features included in each plan</caption>
+    <thead>
+      <tr class="border-b border-line">
+        <th scope="col" class="sticky left-0 z-10 w-[40%] bg-surface px-5 py-4 text-sm font-semibold text-muted">
+          Feature
+        </th>
+        {
+          PLAN_IDS.map((id) => (
+            <th scope="col" class="px-4 py-4 align-bottom">
+              <span class="block text-base font-semibold text-ink">{PLANS[id].name}</span>
+              <span class="block text-sm font-normal text-muted">{intervalPrice(PLANS[id], 'month').perMonth} / month</span>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    {
+      groups.map((group) => (
+        <tbody>
+          <tr>
+            <th
+              scope="rowgroup"
+              colspan={PLAN_IDS.length + 1}
+              class="bg-paper-2 px-5 pt-5 pb-2 font-mono text-[13px] font-medium tracking-[0.06em] text-muted uppercase"
+            >
+              {group.title}
+            </th>
+          </tr>
+          {group.rows.map((row) => (
+            <tr class="border-t border-line">
+              <th scope="row" class="sticky left-0 z-10 bg-surface px-5 py-3.5 font-normal text-ink">
+                {row.label}
+                {row.hint && <span class="block text-[13px] text-muted">{row.hint}</span>}
+              </th>
+              {PLAN_IDS.map((id) => {
+                const value = row.values[id];
+                return (
+                  <td class="px-4 py-3.5 align-middle text-ink">
+                    {value === true ? (
+                      <>
+                        <Icon name="check" size={20} strokeWidth={2.2} className="text-accent" />
+                        <span class="sr-only">Included</span>
+                      </>
+                    ) : value === false ? (
+                      <>
+                        <span aria-hidden="true" class="text-muted">
+                          —
+                        </span>
+                        <span class="sr-only">Not included</span>
+                      </>
+                    ) : (
+                      <span class="tabular">{value}</span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>

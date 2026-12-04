@@ -1,0 +1,223 @@
+---
+/** Home page (docs/design/Main.dc.html). */
+import { BRAND } from '@qrforge/shared';
+import { PLAN_IDS, PLANS, TRIAL_DAYS, formatLimit } from '@qrforge/shared/plans';
+import { QR_TYPE_IDS, QR_TYPES } from '@qrforge/shared/qr-types';
+import Faq from '../components/site/Faq.astro';
+import PricingTeaser from '../components/site/PricingTeaser.astro';
+import { HOME_FEATURES, HOW_IT_WORKS, QR_TYPE_COUNT, homeFaq, plansWith } from '../components/site/marketing';
+import { YEARLY_DISCOUNT_LABEL, lowestMonthlyPrice } from '../components/site/pricing';
+import { qrSvg } from '../components/site/qr-art';
+import { organizationLd, websiteLd } from '../components/site/seo';
+import { CONTAINER, CREATE_CODE_URL, SIGNUP_URL, TRIAL_CTA_LABEL } from '../components/site/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const site = Astro.site!;
+const homeUrl = new URL('/', site).href;
+const heroQr = qrSvg(homeUrl, `Sample QR code. It opens ${new URL(homeUrl).host}.`);
+const bulkPlans = PLAN_IDS.filter((id) => PLANS[id].features.bulk && PLANS[id].limits.bulkRows > 0);
+const maxBulk = Math.max(0, ...bulkPlans.map((id) => PLANS[id].limits.bulkRows));
+const faq = homeFaq();
+const fromPrice = lowestMonthlyPrice();
+---
+
+<SiteLayout
+  title={BRAND.name}
+  fullTitle={`${BRAND.name}: QR codes you can change after they're printed`}
+  description={`Design branded QR codes, change where they point at any time, and see every scan by place, device and time. ${QR_TYPE_COUNT} QR types, bulk creation and a ${TRIAL_DAYS}-day free trial.`}
+  path="/"
+  jsonLd={[organizationLd(site), websiteLd(site)]}
+>
+  <!-- Hero -->
+  <section class:list={[CONTAINER, 'flex flex-col items-center gap-12 pt-14 pb-16 lg:flex-row lg:pt-[88px] lg:pb-[72px] xl:gap-20']}>
+    <div class="flex max-w-[700px] flex-1 flex-col gap-7">
+      <p
+        class="m-0 self-start rounded-full border border-line-2 px-3 py-1.5 font-mono text-[13px] font-medium text-muted"
+      >
+        DYNAMIC QR · ANALYTICS · BULK
+      </p>
+      <h1 class="m-0 text-[44px] leading-[1.02] font-bold tracking-[-0.02em] sm:text-6xl lg:text-[58px] xl:text-[76px]">
+        QR codes you can change after they're printed.
+      </h1>
+      <p class="m-0 max-w-[600px] text-lg leading-[1.55] text-body sm:text-xl">
+        Design branded QR codes, edit where they point at any time, and see every scan by place, device and time.
+      </p>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <a
+          href={CREATE_CODE_URL}
+          class="inline-flex h-[54px] items-center justify-center rounded-[12px] bg-accent px-[26px] text-[17px] font-semibold text-white no-underline hover:bg-accent-ink hover:text-white"
+          >Create a QR code</a
+        >
+        <a
+          href="/pricing/"
+          class="inline-flex h-[54px] items-center justify-center rounded-[12px] border-[1.5px] border-ink px-[22px] text-[17px] font-semibold text-ink no-underline hover:bg-surface hover:text-ink"
+          >See plans from {fromPrice}/mo</a
+        >
+      </div>
+      <p class="m-0 text-sm text-muted">{TRIAL_DAYS}-day free trial, no card needed. Cancel anytime.</p>
+    </div>
+
+    <figure
+      class="m-0 flex w-full max-w-[440px] shrink-0 flex-col items-center rounded-[28px] bg-ink px-6 pt-6 pb-5 sm:px-7 sm:pt-7 lg:max-w-[380px] xl:max-w-[440px]"
+    >
+      <div class="w-full overflow-hidden rounded-[15px] bg-surface [&_svg]:block [&_svg]:h-auto [&_svg]:w-full">
+        {
+          heroQr ? (
+            <Fragment set:html={heroQr} />
+          ) : (
+            <div class="flex aspect-square items-center justify-center text-muted">QR preview</div>
+          )
+        }
+      </div>
+      <figcaption
+        class="pt-[18px] font-display text-[26px] font-bold tracking-[0.06em] text-white sm:text-[30px]"
+        aria-hidden="true"
+      >
+        SCAN ME
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- QR types -->
+  <section id="types" aria-labelledby="types-heading" class:list={[CONTAINER, 'flex flex-col gap-[18px] pb-16']}>
+    <h2 id="types-heading" class="m-0 font-mono text-sm font-medium tracking-[0.06em] text-muted">
+      {QR_TYPE_COUNT} QR TYPES
+    </h2>
+    <ul class="m-0 flex list-none flex-wrap gap-2.5 p-0">
+      {
+        QR_TYPE_IDS.map((id) => (
+          <li>
+            <a
+              href={`/qr-types/#${id}`}
+              class="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-[15px] font-medium text-ink no-underline hover:border-line-2 hover:text-accent-ink"
+            >
+              {QR_TYPES[id].label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Features -->
+  <section id="features" aria-labelledby="features-heading" class="border-y border-line bg-surface">
+    <div class:list={[CONTAINER, 'flex flex-col gap-10 py-14 lg:pt-14 lg:pb-[72px]']}>
+      <h2 id="features-heading" class="m-0 max-w-[760px] text-[32px] leading-tight font-bold sm:text-[44px]">
+        Everything a printed code needs, from design to the last scan.
+      </h2>
+      <ul class="m-0 grid list-none grid-cols-1 gap-x-12 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          HOME_FEATURES.map((f, i) => (
+            <li class="flex flex-col gap-2.5">
+              <span class="font-mono text-[13px] font-medium text-accent">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="m-0 font-sans text-[21px] font-semibold tracking-normal">
+                <a href={f.href} class="text-ink no-underline hover:text-accent-ink hover:underline">
+                  {f.title}
+                </a>
+              </h3>
+              <p class="m-0 text-base leading-[1.55] text-body">{f.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="m-0">
+        <a href="/features/" class="font-semibold">See all features</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Bulk -->
+  <section id="bulk" aria-labelledby="bulk-heading" class:list={[CONTAINER, 'flex flex-col gap-10 py-16 lg:flex-row lg:items-center lg:gap-16']}>
+    <div class="flex flex-1 flex-col gap-3.5">
+      <h2 id="bulk-heading" class="m-0 text-[32px] font-bold sm:text-[40px]">Built for print runs.</h2>
+      <p class="m-0 max-w-[560px] text-[17px] leading-[1.55] text-body">
+        Upload a spreadsheet and download hundreds of print-ready codes in one ZIP, each with its own short link, design and
+        scan stats.
+      </p>
+      {
+        bulkPlans.length > 0 && (
+          <p class="m-0 max-w-[560px] text-[15px] text-muted">
+            Bulk creation is included in {plansWith('bulk')}, with up to {formatLimit(maxBulk)} rows per upload.
+          </p>
+        )
+      }
+    </div>
+    <pre
+      class="m-0 w-full overflow-x-auto rounded-panel bg-ink px-6 py-6 font-mono text-[13px] leading-[1.7] whitespace-pre text-[#E8E6DF] sm:px-7 sm:text-sm lg:w-[600px] lg:shrink-0"
+      aria-label="Example spreadsheet with one row per code"><code>name,type,target
+Table 1,url,https://example.com/menu?t=1
+Table 2,url,https://example.com/menu?t=2
+Table 3,url,https://example.com/menu?t=3
+…
+→ one code per row · codes.zip</code></pre>
+  </section>
+
+  <!-- How it works -->
+  <section aria-labelledby="how-heading" class="border-t border-line bg-paper-2">
+    <div class:list={[CONTAINER, 'flex flex-col gap-10 py-16']}>
+      <h2 id="how-heading" class="m-0 text-[32px] font-bold sm:text-[40px]">How it works</h2>
+      <ol class="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3">
+        {
+          HOW_IT_WORKS.map((step, i) => (
+            <li class="flex flex-col gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-white">
+                {i + 1}
+              </span>
+              <h3 class="m-0 font-sans text-xl font-semibold tracking-normal">{step.title}</h3>
+              <p class="m-0 text-base leading-[1.55] text-body">{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Pricing teaser -->
+  <section aria-labelledby="pricing-heading" class="border-t border-line">
+    <div class:list={[CONTAINER, 'flex flex-col gap-8 py-16']}>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-col gap-2">
+          <h2 id="pricing-heading" class="m-0 text-[32px] font-bold sm:text-[40px]">Plans that grow with you</h2>
+          <p class="m-0 text-body">Start with a {TRIAL_DAYS}-day free trial, no card needed. Save {YEARLY_DISCOUNT_LABEL} with yearly billing.</p>
+        </div>
+        <a href="/pricing/" class="font-semibold">Compare all plans</a>
+      </div>
+      <PricingTeaser />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section aria-labelledby="home-faq-heading" class="border-t border-line bg-paper-2">
+    <div class:list={[CONTAINER, 'grid gap-8 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16']}>
+      <div class="flex flex-col gap-3">
+        <h2 id="home-faq-heading" class="m-0 text-[32px] font-bold sm:text-[40px]">Questions</h2>
+        <p class="m-0 text-body">
+          More answers in the <a href="/help/">help center</a>.
+        </p>
+      </div>
+      <Faq items={faq} id="home-faq" />
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section aria-labelledby="cta-heading" class="on-dark bg-ink text-white">
+    <div class:list={[CONTAINER, 'flex flex-col items-start gap-6 py-16 lg:flex-row lg:items-center lg:justify-between']}>
+      <div class="flex flex-col gap-2">
+        <h2 id="cta-heading" class="m-0 text-[32px] font-bold sm:text-[40px]">Make your first code in a few minutes.</h2>
+        <p class="m-0 text-[17px] text-[#D8D6CF]">No card needed. Your trial starts when you sign up.</p>
+      </div>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          href={SIGNUP_URL}
+          class="inline-flex h-[54px] items-center justify-center rounded-[12px] bg-amber px-[26px] text-[17px] font-semibold text-ink no-underline hover:bg-[#F5C569] hover:text-ink"
+          >{TRIAL_CTA_LABEL}</a
+        >
+        <a
+          href="/pricing/"
+          class="inline-flex h-[54px] items-center justify-center rounded-[12px] border-[1.5px] border-white px-[22px] text-[17px] font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+          >See pricing</a
+        >
+      </div>
+    </div>
+  </section>
+</SiteLayout>

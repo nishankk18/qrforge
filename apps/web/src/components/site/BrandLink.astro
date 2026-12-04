@@ -1,0 +1,24 @@
+---
+/** Brand mark + name linking to the home page (header of every public page). */
+import { BRAND } from '@qrforge/shared';
+
+interface Props {
+  size?: 'md' | 'sm';
+}
+const { size = 'md' } = Astro.props;
+const px = size === 'md' ? 28 : 26;
+---
+
+<a
+  href="/"
+  class="flex min-h-11 shrink-0 items-center gap-2.5 text-ink no-underline hover:text-ink"
+  aria-label={`${BRAND.name} home`}
+>
+  <svg width={px} height={px} viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+    <rect x="2" y="2" width="10" height="10"></rect>
+    <rect x="16" y="2" width="10" height="10"></rect>
+    <rect x="2" y="16" width="10" height="10"></rect>
+    <path d="M17 17h3v3h-3zM23 23h3v3h-3zM23 16v3M16 24h3"></path>
+  </svg>
+  <span class:list={['font-display font-bold', size === 'md' ? 'text-[22px]' : 'text-xl']}>{BRAND.name}</span>
+</a>

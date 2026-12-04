@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My QR codes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;background:#F5F3EC;color:#17171B}
+a{color:#1F6F50}a:hover{color:#154D38}
+</style>
+</helmet>
+<div style="width: 1440px; height: 940px; box-sizing: border-box; background: #F5F3EC; display: flex">
+<nav aria-label="App" style="width: 248px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; background: #17171B; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px 24px">
+<svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="#FFFFFF" stroke-width="2.5" aria-hidden="true"><rect x="2" y="2" width="10" height="10"/><rect x="16" y="2" width="10" height="10"/><rect x="2" y="16" width="10" height="10"/><path d="M17 17h3v3h-3zM23 23h3v3h-3z"/></svg>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px">QRForge</span>
+</div>
+<a href="Dashboard.dc.html" style="padding: 11px 12px; border-radius: 10px; background: #2E2E33; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px">QR codes</a>
+<a href="Analytics.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Analytics</a>
+<a href="#bulk" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Bulk create</a>
+<a href="#team" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Team</a>
+<a href="#domains" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Domains</a>
+<a href="Pricing.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Billing</a>
+<a href="Help.dc.html" style="padding: 11px 12px; border-radius: 10px; color: #D8D6CF; text-decoration: none; font-size: 15px">Help &amp; support</a>
+<div style="margin-top: auto; padding: 16px; border-radius: 14px; background: #2E2E33; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 600">Advanced trial</div>
+<div style="height: 6px; border-radius: 3px; background: #45454B; display: flex"><div style="width: 28%; border-radius: 3px; background: #F2B544"></div></div>
+<div style="font-size: 13px; color: #D8D6CF">5 of 7 days left</div>
+<a href="Pricing.dc.html" style="height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #F2B544; color: #17171B; font-weight: 600; font-size: 14px; text-decoration: none">Choose a plan</a>
+</div>
+</nav>
+
+<main style="flex-grow: 1; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 16px">
+<h1 style="margin: 0; flex-grow: 1; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 34px">QR codes</h1>
+<label for="search" style="position: absolute; left: -9999px">Search codes</label>
+<input id="search" placeholder="Search codes" style="width: 280px; height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid #C9C4B6; border-radius: 10px; font: 400 15px 'IBM Plex Sans', sans-serif; background: #FFFFFF; color: #17171B">
+<a href="Designer.dc.html" style="height: 44px; padding: 0 20px; display: flex; align-items: center; background: #1F6F50; color: #FFFFFF; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none">New QR code</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="padding: 18px 20px; background: #FFFFFF; border: 1px solid #E2DED3; border-radius: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5B5A57">{{s.l}}</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 30px">{{s.v}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 8px; font-size: 14px">
+<span style="padding: 7px 14px; border-radius: 999px; background: #17171B; color: #FFFFFF; font-weight: 600">All folders</span>
+<span style="padding: 7px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2DED3">Restaurant</span>
+<span style="padding: 7px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2DED3">Events</span>
+<span style="padding: 7px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2DED3">Print ads</span>
+<span style="margin-left: auto; padding: 7px 0; color: #5B5A57">Sample data</span>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2DED3; border-radius: 16px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 72px 2.2fr 1fr 1.6fr 1fr 1fr 120px; gap: 16px; padding: 12px 20px; font-size: 12px; font-weight: 600; color: #5B5A57; letter-spacing: 0.04em; border-bottom: 1px solid #E2DED3">
+<span></span><span>NAME</span><span>TYPE</span><span>SHORT LINK</span><span>SCANS</span><span>STATUS</span><span></span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 72px 2.2fr 1fr 1.6fr 1fr 1fr 120px; gap: 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid #EFECE4; font-size: 15px">
+<dc-import name="QR" size="52" fg="#17171B" bg="#F5F3EC" dot="square" seed="{{r.seed}}" hint-size="52px,52px"></dc-import>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #5B5A57">{{r.folder}} · edited {{r.edited}}</span></div>
+<span>{{r.type}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #45443F">{{r.link}}</span>
+<span style="font-weight: 600">{{r.scans}}</span>
+<span style="{{r.badge}}">{{r.status}}</span>
+<div style="display: flex; gap: 6px; justify-content: flex-end">
+<a href="Analytics.dc.html" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #C9C4B6; color: #17171B; text-decoration: none; font-size: 13px; font-weight: 600">Stats</a>
+<a href="Designer.dc.html" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #C9C4B6; color: #17171B; text-decoration: none; font-size: 13px; font-weight: 600">Edit</a>
+</div>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const badge = (k) => 'justify-self:start;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;' +
+      (k === 'Active' ? 'background:#E3F0E9;color:#154D38' : k === 'Paused' ? 'background:#FBEBC8;color:#6B4A07' : 'background:#E9E6DC;color:#45443F');
+    const rows = [
+      ['Spring menu · table cards', 'Restaurant', '2h ago', 'Menu', 'qrfg.link/m7Kp2', '4,812', 'Active', 11],
+      ['Summer fest poster', 'Events', 'yesterday', 'Website', 'qrfg.link/Fz21a', '2,306', 'Active', 23],
+      ['Owner business card', 'Print ads', '3 days ago', 'vCard', 'qrfg.link/ann-k', '618', 'Active', 5],
+      ['Guest WiFi', 'Restaurant', '1 week ago', 'WiFi', 'Static', '—', 'Static', 41],
+      ['Flyer · 20% coupon', 'Print ads', '2 weeks ago', 'Coupon', 'qrfg.link/save20', '1,044', 'Paused', 17],
+      ['Feedback card', 'Restaurant', '3 weeks ago', 'Feedback', 'qrfg.link/rate', '287', 'Active', 29]
+    ].map(([name, folder, edited, type, link, scans, status, seed]) => ({ name, folder, edited, type, link, scans, status, seed, badge: badge(status) }));
+    return {
+      rows,
+      stats: [{ l: 'Dynamic codes', v: '5 / 50' }, { l: 'Scans, last 30 days', v: '9,067' }, { l: 'Unique scanners', v: '6,410' }, { l: 'Team seats', v: '2 / 2' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

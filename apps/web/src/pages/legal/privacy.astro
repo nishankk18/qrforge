@@ -1,0 +1,261 @@
+---
+/**
+ * Privacy policy template, written for how this product actually handles data (see migrations/0001_init.sql and
+ * SPEC §8/§10). Bracketed [PLACEHOLDERS] must be completed, and the text reviewed by a lawyer, before launch.
+ * The PostHog paragraph only appears when the build enables PostHog (PUBLIC_POSTHOG_KEY).
+ *
+ * The retention period after a plan ends is written out literally ("12 months (365 days)") on purpose: a change to
+ * DATA_RETENTION_AFTER_EXPIRY_DAYS must be a reviewed change to this policy too. apps/web/test/help-accuracy.test.ts
+ * fails when the two disagree.
+ *
+ * Operator note: section 8 says uploaded files are no longer served through our links once a plan ends. That holds
+ * while FILES_PUBLIC_URL is unset (the default). With it set, files stay reachable at their direct bucket links until
+ * the workspace is deleted (docs/SELF_HOSTING.md, "Serving uploads from R2 directly"): say so here and in the terms.
+ */
+import { BRAND } from '@qrforge/shared';
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const name = BRAND.name;
+const posthog = !!import.meta.env.PUBLIC_POSTHOG_KEY;
+---
+
+<LegalLayout
+  title="Privacy policy"
+  description={`How ${name} collects, uses and protects personal data for account holders, their teams and the people who scan their QR codes.`}
+  summary={`This policy explains what personal data ${name} handles, why, for how long, and the choices you have. We collect as little as we can: we do not store the IP addresses of people who scan codes, and our scan pages set no tracking cookies.`}
+>
+  <h2 id="who-we-are">1. Who we are</h2>
+  <p>
+    {name} is operated by [COMPANY LEGAL NAME], [ADDRESS], registered under [COMPANY REGISTRATION NUMBER] ("we", "us").
+    For questions about this policy or your data, email [EMAIL].
+    [If you have appointed a data protection officer or an EU/UK representative, add their contact details here.]
+  </p>
+  <p>
+    We are the <strong>controller</strong> of the data about our customers and website visitors. When our customers use
+    {name} to create QR codes, we process the data of the people who scan those codes <strong>on the customer's behalf</strong>,
+    as their processor. That processing is governed by our <a href="/legal/dpa/">data processing agreement</a>.
+  </p>
+
+  <h2 id="scope">2. Who this policy covers</h2>
+  <ul>
+    <li><strong>Customers and team members</strong> who sign up for and use the {name} dashboard.</li>
+    <li><strong>Visitors</strong> to this website and help center.</li>
+    <li><strong>People who scan</strong> a QR code created with {name} and open one of our short links or hosted landing pages.</li>
+    <li><strong>Anyone who contacts support</strong> or reports abuse.</li>
+  </ul>
+
+  <h2 id="data">3. What we collect</h2>
+  <h3>Account and workspace data</h3>
+  <ul>
+    <li>Your email address and, if you give it, your name.</li>
+    <li>
+      If you sign in with Google: your Google account ID, name, email address and profile picture URL. We never receive your
+      Google password.
+    </li>
+    <li>Workspaces you belong to, your role in each, and invitations you send or receive.</li>
+    <li>Whether you agreed to receive product news by email.</li>
+    <li>
+      Sign-in records: sign-in links and sessions are stored only as one-way hashes, together with the session's expiry
+      date and your browser's user-agent string, so you can recognise and end sessions.
+    </li>
+  </ul>
+
+  <h3>Content you create</h3>
+  <p>
+    QR codes and their settings, destination links, landing-page content (for example menus, contact cards, event details),
+    files you upload (logos, images, PDFs, audio and video), folders, saved designs, and custom domains. If you put personal
+    data into this content, such as a contact card, you are responsible for having the right to share it.
+  </p>
+
+  <h3>Billing data</h3>
+  <p>
+    Payments are handled by Polar, which acts as merchant of record and processes your payment details, billing address
+    and tax information under its own privacy policy. We receive your subscription status, plan, billing interval, renewal
+    date and a Polar customer ID. We never see or store full card numbers.
+  </p>
+
+  <h3>Scan data (people who scan codes)</h3>
+  <p>When someone scans a dynamic code, we record:</p>
+  <ul>
+    <li>the time of the scan and which code and destination rule were used;</li>
+    <li>
+      approximate location (country, region and city), derived by our hosting provider Cloudflare from the connection at the
+      moment of the scan;
+    </li>
+    <li>device type, operating system and browser family, read from the user-agent header;</li>
+    <li>the preferred language set in the browser;</li>
+    <li>
+      a pseudonymous visitor ID: a keyed one-way hash of the day, the IP address, the user-agent and the code, shortened to
+      16 characters. It changes every day and cannot be reversed, and it is only used to count unique scans.
+    </li>
+  </ul>
+  <p>
+    <strong>We do not store IP addresses</strong> with scans, and we do not build profiles of people who scan codes.
+    Obvious bots and link-preview crawlers are not counted. Static QR codes do not contact our servers at all, so we
+    collect nothing when they are scanned.
+  </p>
+  <p>
+    Some landing pages let visitors send information to the code owner, for example a star rating, a comment and an
+    optional email address on a feedback page. That information is shared with the code owner.
+  </p>
+
+  <h3>Support and feedback</h3>
+  <p>
+    When you contact us we keep your name, email address, topic, message, any link or screenshot you attach, and our
+    replies. If you are signed in we link the request to your workspace. When you rate a help article we store only the
+    article, your answer and the time.
+  </p>
+
+  <h3>Website and server logs</h3>
+  <p>
+    Like any website, our hosting providers keep short-lived technical logs (such as IP address, requested page, time and
+    browser) to deliver pages, prevent abuse and fix problems. [HOSTING LOG RETENTION, e.g. up to 30 days].
+  </p>
+
+  <h2 id="cookies">4. Cookies and similar technologies</h2>
+  <p>We only use cookies and browser storage that are needed for the service to work:</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th>Name / purpose</th><th>Where</th><th>Lasts</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>qf_session</code>: keeps you signed in</td><td>Dashboard and API</td><td>30 days, renewed while you use the app</td></tr>
+        <tr><td>Google sign-in state: protects the Google sign-in flow</td><td>API</td><td>A few minutes</td></tr>
+        <tr><td>Unlock cookie: remembers that a visitor entered the right password for a protected code</td><td>Short links</td><td>12 hours</td></tr>
+        <tr><td>Browser storage: remembers your selected workspace and whether you already rated a help article</td><td>Dashboard and help center</td><td>Until you clear it</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    This website and our scan pages do not use advertising or tracking cookies.
+    {
+      posthog && (
+        <>
+          In the dashboard we use PostHog product analytics to understand which features are used. It is configured
+          without cookies or persistent identifiers (in-memory only), with session recording turned off.
+        </>
+      )
+    }
+  </p>
+  <p>
+    <strong>Customer tracking pixels.</strong> Customers on some plans can add their own Meta or Google tracking pixels to
+    their landing pages. Those services may set cookies on the visitor's device. The customer decides to use them and is
+    responsible for any consent they require.
+  </p>
+
+  <h2 id="purposes">5. Why we use your data, and our legal bases</h2>
+  <ul>
+    <li><strong>To provide the service</strong> you signed up for: accounts, codes, redirects, landing pages, analytics, teams and support (performance of a contract).</li>
+    <li><strong>To bill you</strong> through Polar and keep required records (contract and legal obligation).</li>
+    <li><strong>To keep {name} safe</strong>: rate limiting, abuse and fraud prevention, checking destination links against known malicious sites, and blocking harmful codes (legitimate interests).</li>
+    <li><strong>To send service emails</strong> such as sign-in links, invitations, trial reminders, reminders before an inactive workspace is deleted, and support replies (contract and legitimate interests).</li>
+    <li><strong>To send product news</strong>, only if you opted in. You can opt out at any time (consent).</li>
+    <li><strong>To improve the product</strong> using aggregated, non-identifying statistics (legitimate interests).</li>
+  </ul>
+  <p>
+    For scan data we act on our customers' instructions. Customers are responsible for having a legal basis for the
+    statistics they collect with their codes.
+  </p>
+
+  <h2 id="sharing">6. Who we share data with</h2>
+  <p>We do not sell personal data. We use these service providers (sub-processors) to run {name}:</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th>Provider</th><th>What they do</th><th>Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cloudflare, Inc.</td><td>API, short links and landing pages, database, file storage, caching, security</td><td>Global network, [REGION]</td></tr>
+        <tr><td>Hostinger</td><td>Hosting for this website and the dashboard files</td><td>[REGION]</td></tr>
+        <tr><td>Resend</td><td>Delivering emails (sign-in links, invitations, receipts, support)</td><td>[REGION]</td></tr>
+        <tr><td>Polar</td><td>Payments, tax and invoices as merchant of record (independent controller for payment data)</td><td>[REGION]</td></tr>
+        <tr><td>Google</td><td>Optional Google sign-in. [If enabled: Safe Browsing checks of destination links]</td><td>[REGION]</td></tr>
+        {posthog && <tr><td>PostHog</td><td>Cookie-free product analytics in the dashboard</td><td>[REGION]</td></tr>}
+        <tr><td>[Sentry, if enabled]</td><td>[Error monitoring for the API]</td><td>[REGION]</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Code owners see the scan statistics and form responses for their own codes. We may also disclose data if the law
+    requires it, to protect people from harm, or as part of a merger or sale of the business, in which case this policy
+    continues to apply.
+  </p>
+
+  <h2 id="transfers">7. International transfers</h2>
+  <p>
+    Some providers process data outside your country, including in the United States. Where the law requires it we rely on
+    adequacy decisions or the European Commission's Standard Contractual Clauses (and the UK addendum) with those
+    providers. [Confirm the transfer mechanism for each provider.]
+  </p>
+
+  <h2 id="retention">8. How long we keep data</h2>
+  <ul>
+    <li><strong>Scan records</strong> are deleted automatically after 13 months. Monthly scan totals, which contain no personal data, are kept for plan limits.</li>
+    <li><strong>Codes in the trash</strong> are deleted permanently after 30 days.</li>
+    <li><strong>Sessions</strong> last up to 30 days and are renewed while you use the app. Expired sessions, sign-in links and invitations are purged every day.</li>
+    <li><strong>Your account</strong> is kept while it is open. If you delete it, we delete your user profile, your support requests and every workspace where you are the only member, including its codes, files and statistics. Workspaces that have other members are not deleted: if you are their only owner, ownership passes to the longest-standing admin (or, if there is none, the longest-standing member). Those workspaces keep their codes, files and statistics, and only your membership is removed.</li>
+    <li>
+      <strong>After a workspace's plan ends</strong> (a trial ends without a paid plan, or a subscription ends and is not
+      renewed), its dynamic codes stop working, its uploaded files are no longer served through {name} links (copies
+      that were already downloaded or cached may remain), and the dashboard is limited to billing, your profile, data
+      export and support. We keep the workspace's data, including its codes, uploaded files, designs, folders, custom
+      domains, team and scan statistics, for 12 months (365 days) from the day the plan ended, until the end of the last
+      day of that period (UTC), so that choosing a plan again restores the workspace as it was.
+      We email the workspace's owner and admins before that period runs out. After it, we delete the workspace and its
+      data automatically, together with the accounts of its members who do not belong to any other workspace (their
+      profile, sessions and support requests). Scan records older than 13 months, and codes that have been in the trash
+      for 30 days, are still deleted in the meantime.
+    </li>
+    <li><strong>Short links of deleted codes:</strong> when a code is deleted for good, we keep only the end of its short link (such as /spring-menu) and the date, so that it is never given to anyone else and nobody can take over printed copies of the code.</li>
+    <li><strong>Support requests</strong> are kept for [SUPPORT RETENTION PERIOD], or until the account that sent them is deleted.</li>
+    <li><strong>Billing records</strong> are kept by Polar for as long as tax law requires.</li>
+  </ul>
+  <p>
+    Deleted data is not removed from backups straight away: it can remain in our providers' backup and recovery copies
+    until they are overwritten, within [BACKUP RETENTION PERIOD]. The short-lived technical logs described in section 3
+    are not part of these deletions; they expire on their own schedule.
+  </p>
+
+  <h2 id="rights">9. Your rights</h2>
+  <p>
+    Depending on where you live, you can ask to access, correct, delete, restrict or object to the use of your personal
+    data, to receive it in a portable format, and to withdraw consent. You can do much of this yourself in the dashboard:
+    edit your profile, download a copy of your data as a JSON file, or delete your account in Settings. The download
+    contains your profile, your workspace memberships and your support requests, and, for each workspace where you are
+    an owner or admin, its codes, folders, templates, domains, members, invites, subscriptions, feedback responses and
+    daily scan totals. It does not include uploaded files or individual scan records: those can only be downloaded while
+    the workspace has an active plan (scan records through the CSV export, on plans that include it).
+  </p>
+  <p>
+    For anything else, email [EMAIL]. We reply within one month. You can also complain to your data protection authority,
+    [LEAD SUPERVISORY AUTHORITY, if applicable].
+  </p>
+  <p>
+    <strong>If you scanned a code:</strong> the business that created the code decides how its scan data is used, so
+    please contact them first. Because we do not store IP addresses and visitor IDs change daily, we usually cannot link
+    scans to you, but we will help the code owner answer your request.
+  </p>
+
+  <h2 id="security">10. Security</h2>
+  <p>
+    All traffic is encrypted with HTTPS. Sign-in is passwordless, sign-in links and sessions are stored only as hashes,
+    passwords on protected codes are stored as salted hashes, every request is checked against the workspace it belongs
+    to, and uploaded files are served in a way that stops them running scripts. No system is perfectly secure; if a breach
+    affects your data we will tell you and the authorities as the law requires.
+  </p>
+
+  <h2 id="children">11. Children</h2>
+  <p>{name} is a business tool and is not directed at children under 16. We do not knowingly collect their data.</p>
+
+  <h2 id="changes">12. Changes to this policy</h2>
+  <p>
+    We will post any changes on this page and update the date at the top. If a change is significant we will also email
+    account owners before it takes effect.
+  </p>
+
+  <h2 id="contact">13. Contact</h2>
+  <p>
+    [COMPANY LEGAL NAME], [ADDRESS]. Email: [EMAIL]. For general help, visit the <a href="/help/">help center</a>.
+  </p>
+</LegalLayout>

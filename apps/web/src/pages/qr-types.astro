@@ -1,0 +1,147 @@
+---
+/**
+ * /qr-types — every QR type from the shared QR_TYPES, grouped by category, with static/dynamic availability.
+ * Badges and the static/dynamic sentences are derived from QR_TYPES (links are dynamic-only; static is for the
+ * types whose data can live in the printed pattern).
+ */
+import {
+  QR_TYPE_CATEGORIES,
+  QR_TYPE_IDS,
+  QR_TYPES,
+  type QrTypeCategory,
+  type QrTypeId,
+} from '@qrforge/shared/qr-types';
+import { Icon } from '../app/ui/Icon';
+import { HOSTED_TYPE_COUNT, QR_TYPE_COUNT } from '../components/site/marketing';
+import {
+  DYNAMIC_TYPES,
+  EITHER_MODE_TYPES,
+  LINK_TYPES,
+  STATIC_ONLY_TYPES,
+  STATIC_TYPES_TEXT,
+  joinNames,
+  typeNoun,
+  upperFirst,
+} from '../components/site/plan-rules';
+import { breadcrumbLd } from '../components/site/seo';
+import { CONTAINER, CREATE_CODE_URL, SIGNUP_URL, TRIAL_CTA_LABEL } from '../components/site/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const site = Astro.site!;
+const categories = Object.keys(QR_TYPE_CATEGORIES) as QrTypeCategory[];
+const byCategory = categories
+  .map((cat) => ({ id: cat, name: QR_TYPE_CATEGORIES[cat], types: QR_TYPE_IDS.filter((t) => QR_TYPES[t].category === cat) }))
+  .filter((g) => g.types.length > 0);
+const nouns = (ids: readonly QrTypeId[]) => joinNames(ids.map(typeNoun));
+// "19 of the 20 types work as dynamic codes, including every code that opens a link."
+const dynamicIntro =
+  `${DYNAMIC_TYPES.length} of the ${QR_TYPE_COUNT} types work as dynamic codes` +
+  (LINK_TYPES.length > 0 ? ', including every code that opens a link.' : '.');
+// "WiFi codes are always static, and vCard, event and text codes can be static too."
+const staticParts: string[] = [];
+if (STATIC_ONLY_TYPES.length > 0) staticParts.push(`${nouns(STATIC_ONLY_TYPES)} codes are always static`);
+if (EITHER_MODE_TYPES.length > 0) staticParts.push(`${nouns(EITHER_MODE_TYPES)} codes can be static too`);
+const staticIntro = staticParts.length > 0 ? `${upperFirst(staticParts.join(', and '))}.` : '';
+---
+
+<SiteLayout
+  title="QR code types"
+  description={`${QR_TYPE_COUNT} QR code types: website links, vCards, menus, PDFs, WiFi, link lists, coupons, events, feedback and more. See which work as static or dynamic codes.`}
+  jsonLd={[breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'QR types' }], '/qr-types/')]}
+>
+  <div class:list={[CONTAINER, 'flex flex-col gap-12 py-14 lg:py-[72px]']}>
+    <header class="flex max-w-[820px] flex-col gap-4">
+      <p class="m-0 font-mono text-sm font-medium tracking-[0.06em] text-muted">{QR_TYPE_COUNT} QR TYPES</p>
+      <h1 class="m-0 text-[40px] leading-[1.05] font-bold tracking-[-0.02em] sm:text-[56px]">
+        A code for every job.
+      </h1>
+      <p class="m-0 text-lg leading-[1.55] text-body">
+        {dynamicIntro} {HOSTED_TYPE_COUNT} of them open a mobile landing page that we host for you, so you do not need a
+        website. {staticIntro}
+      </p>
+    </header>
+
+    <section aria-labelledby="modes-heading" class="grid gap-5 md:grid-cols-2">
+      <h2 id="modes-heading" class="sr-only">Static and dynamic codes</h2>
+      <div class="flex flex-col gap-2 rounded-panel border border-line bg-surface p-6">
+        <span class="self-start rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-ink">Static</span>
+        <h3 class="m-0 font-sans text-xl font-semibold tracking-normal">Stored in the pattern</h3>
+        <p class="m-0 text-body">
+          For {STATIC_TYPES_TEXT} codes. The content lives inside the code itself, so it works without our servers, even if
+          your plan ends. Nobody can change it or switch it off after printing, not even us, and scans are not counted.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 rounded-panel border border-line bg-surface p-6">
+        <span class="self-start rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">Dynamic</span>
+        <h3 class="m-0 font-sans text-xl font-semibold tracking-normal">Points to a short link</h3>
+        <p class="m-0 text-body">
+          The code opens a short link that we host. Change the destination or page at any time, see scan analytics, and add
+          rules like expiry dates or passwords. Dynamic codes work while your workspace has an active plan or trial.
+        </p>
+      </div>
+    </section>
+
+    {
+      byCategory.map((group) => (
+        <section aria-labelledby={`cat-${group.id}`} class="flex flex-col gap-5">
+          <h2 id={`cat-${group.id}`} class="m-0 text-2xl font-bold sm:text-[28px]">
+            {group.name}
+          </h2>
+          <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+            {group.types.map((id) => {
+              const t = QR_TYPES[id];
+              return (
+                <li id={id} class="flex scroll-mt-6 gap-4 rounded-panel border border-line bg-surface p-5">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-accent-soft text-accent-ink">
+                    <Icon name={t.icon} size={22} />
+                  </span>
+                  <div class="flex min-w-0 flex-col gap-1.5">
+                    <h3 class="m-0 font-sans text-lg font-semibold tracking-normal">{t.label}</h3>
+                    <p class="m-0 text-[15px] leading-normal text-body">{t.description}</p>
+                    <ul class="m-0 mt-1 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${t.label} availability`}>
+                      {t.modes.includes('static') && (
+                        <li class="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-ink">Static</li>
+                      )}
+                      {t.modes.includes('dynamic') && (
+                        <li class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">
+                          Dynamic
+                        </li>
+                      )}
+                      {t.hosted && (
+                        <li class="rounded-full border border-line-2 px-2.5 py-0.5 text-xs font-semibold text-body">
+                          Landing page
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section
+      aria-labelledby="types-cta"
+      class="on-dark flex flex-col items-start gap-5 rounded-sheet bg-ink p-7 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div class="flex flex-col gap-2">
+        <h2 id="types-cta" class="m-0 text-[28px] font-bold sm:text-[32px]">Try any type for free</h2>
+        <p class="m-0 text-[#D8D6CF]">Create, design and download your first code in a few minutes.</p>
+      </div>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          href={SIGNUP_URL}
+          class="inline-flex h-12 items-center justify-center rounded-[12px] bg-amber px-6 font-semibold text-ink no-underline hover:bg-[#F5C569] hover:text-ink"
+          >{TRIAL_CTA_LABEL}</a
+        >
+        <a
+          href={CREATE_CODE_URL}
+          class="inline-flex h-12 items-center justify-center rounded-[12px] border-[1.5px] border-white px-6 font-semibold text-white no-underline hover:bg-ink-2 hover:text-white"
+          >Create a QR code</a
+        >
+      </div>
+    </section>
+  </div>
+</SiteLayout>

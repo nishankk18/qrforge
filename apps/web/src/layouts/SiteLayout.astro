@@ -1,0 +1,18 @@
+---
+/** Marketing pages: header with primary nav, <main id="main">, footer. */
+import SiteFooter from '../components/site/SiteFooter.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import BaseLayout, { type SeoProps } from './BaseLayout.astro';
+
+type Props = SeoProps;
+const { bodyClass = '', ...seo } = Astro.props;
+---
+
+<BaseLayout {...seo} bodyClass={`flex flex-col ${bodyClass}`.trim()}>
+  <slot name="head" slot="head" />
+  <SiteHeader />
+  <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+    <slot />
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,70 @@
+---
+/** /help/contact — support form (docs/design/HelpContact.dc.html) with "try these first" articles and reply times. */
+import { BRAND } from '@qrforge/shared';
+import { TICKET_TOPIC_LABELS } from '@qrforge/shared/api';
+import { PLAN_IDS, PLANS } from '@qrforge/shared/plans';
+import ContactForm from '../../components/site/ContactForm.astro';
+import { getHelpArticles } from '../../components/site/help-content';
+import { pickPopular } from '../../components/site/help-topics';
+import { joinNames } from '../../components/site/pricing';
+import { breadcrumbLd } from '../../components/site/seo';
+import { CONTAINER } from '../../components/site/site';
+import HelpLayout from '../../layouts/HelpLayout.astro';
+
+const site = Astro.site!;
+const suggestions = pickPopular(await getHelpArticles(), 3);
+const priorityPlans = joinNames(PLAN_IDS.filter((id) => PLANS[id].features.prioritySupport).map((id) => PLANS[id].name));
+---
+
+<HelpLayout
+  title="Contact support"
+  description={`Send the ${BRAND.name} team a message about a code, your plan or your account. A person replies by email.`}
+  jsonLd={[
+    breadcrumbLd(site, [{ name: 'Help center', path: '/help/' }, { name: 'Contact support' }], '/help/contact/'),
+  ]}
+>
+  <div class:list={[CONTAINER, 'flex flex-col gap-10 py-10 lg:flex-row lg:items-start lg:gap-12 lg:py-14 xl:gap-16']}>
+    <div class="flex max-w-[720px] min-w-0 flex-1 flex-col gap-6">
+      <h1 class="m-0 text-[36px] leading-[1.1] font-bold tracking-[-0.01em] sm:text-[44px]">Contact support</h1>
+      <p class="m-0 text-[17px] leading-[1.6] text-body">
+        Tell us what's happening and we'll reply by email. Adding the short link of the code helps us find it faster.
+      </p>
+      <ContactForm />
+    </div>
+
+    <aside class="flex w-full flex-col gap-4 lg:w-[340px] lg:shrink-0 xl:w-[400px]" aria-label="Before you write">
+      {
+        suggestions.length > 0 && (
+          <div class="flex flex-col gap-3 rounded-panel border border-line bg-surface px-6 py-[22px]">
+            <h2 class="m-0 font-sans text-base font-semibold tracking-normal">Before you write, try these</h2>
+            <ul class="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
+              {suggestions.map((a) => (
+                <li>
+                  <a href={a.path} class="inline-flex min-h-11 items-center leading-snug">
+                    {a.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <div class="flex flex-col gap-2 rounded-panel border border-line bg-surface px-6 py-[22px]">
+        <h2 class="m-0 font-sans text-base font-semibold tracking-normal">Response times</h2>
+        <p class="m-0 text-[15px] leading-[1.55] text-body">
+          We usually reply within [YOUR REPLY TIME].{priorityPlans && ` ${priorityPlans} plans are answered first.`}
+        </p>
+        <p class="m-0 text-[15px] text-body">
+          Email: <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 rounded-panel border border-line bg-surface px-6 py-[22px]">
+        <h2 class="m-0 font-sans text-base font-semibold tracking-normal">Reporting a harmful code?</h2>
+        <p class="m-0 text-[15px] leading-[1.55] text-body">
+          Choose "{TICKET_TOPIC_LABELS.abuse}" as the topic and paste the short link. We review phishing and malware reports first.
+          See our <a href="/legal/acceptable-use/">acceptable use policy</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</HelpLayout>

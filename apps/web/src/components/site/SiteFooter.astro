@@ -1,0 +1,26 @@
+---
+/** Site footer (Main.dc.html): copyright + legal and help links. */
+import { BRAND } from '@qrforge/shared';
+import { CONTAINER, FOOTER_NAV } from './site';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="mt-auto border-t border-line">
+  <div class:list={[CONTAINER, 'flex flex-col gap-4 py-7 text-sm text-muted md:flex-row md:items-center md:gap-7']}>
+    <p class="m-0 md:flex-1">&copy; {year} {BRAND.legalName}</p>
+    <nav aria-label="Footer">
+      <ul class="m-0 flex list-none flex-wrap gap-x-7 gap-y-1 p-0">
+        {
+          FOOTER_NAV.map((link) => (
+            <li>
+              <a href={link.href} class="inline-flex min-h-11 items-center text-muted hover:text-accent-ink md:min-h-0">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

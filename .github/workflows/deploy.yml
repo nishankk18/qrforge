@@ -1,0 +1,102 @@
+name: Deploy
+
+# Deploys main: the worker to Cloudflare (D1 migrations + wrangler deploy), then the site to Hostinger (build + FTP).
+# Pull-request checks live in ci.yml.
+#
+# OFF BY DEFAULT, so forks and clones never run (or fail) it:
+#   - a push to main deploys only when the repository variable DEPLOY_ENABLED is 'true'
+#     (Settings → Secrets and variables → Actions → Variables → New repository variable);
+#   - "Run workflow" (workflow_dispatch) on main deploys on demand, with or without the variable.
+# The check job repeats typecheck + tests first, so a commit that fails them is never deployed.
+#
+# Repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Repository variables (or secrets): PUBLIC_API_URL (e.g. https://api.qrforge.example), PUBLIC_SITE_URL,
+#   optional PUBLIC_SHORT_URL, PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST, PUBLIC_STATUS_URL, PUBLIC_TURNSTILE_SITE_KEY, FTP_PROTOCOL (ftp | ftps, default ftp)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck & test
+    # Same gate on every job: main only; a push needs DEPLOY_ENABLED == 'true', a manual run does not.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy-worker:
+    name: Deploy worker (Cloudflare)
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Apply D1 migrations and deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/worker
+          command: |
+            d1 migrations apply qrforge --remote --env production
+            deploy --env production
+
+  deploy-web:
+    name: Build site & upload to Hostinger
+    needs: [check, deploy-worker]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build web (Astro + SPA + Pagefind)
+        run: npm run build -w @qrforge/web
+        env:
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || secrets.PUBLIC_API_URL }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || secrets.PUBLIC_SITE_URL }}
+          PUBLIC_SHORT_URL: ${{ vars.PUBLIC_SHORT_URL }}
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+          PUBLIC_STATUS_URL: ${{ vars.PUBLIC_STATUS_URL }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+      - name: Upload apps/web/dist to public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: apps/web/dist/
+          server-dir: public_html/

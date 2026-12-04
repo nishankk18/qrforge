@@ -1,0 +1,373 @@
+---
+/**
+ * Contact form (HelpContact.dc.html). Posts multipart form data to `${PUBLIC_API_URL}/api/support/tickets`
+ * (CreateTicketInputSchema + optional `attachment` screenshot) with credentials, so signed-in Professional customers
+ * get priority. Pre-fills `?topic=&code=`. Client checks mirror the schema; server field errors are shown inline.
+ * The hidden `website` field is a honeypot for bots. With PUBLIC_TURNSTILE_SITE_KEY set, Cloudflare Turnstile's widget
+ * (implicit mode) adds its token as `cf-turnstile-response`, which the API accepts in place of `turnstileToken`.
+ */
+import { TICKET_ATTACHMENT_FIELD, TICKET_TOPICS, TICKET_TOPIC_LABELS } from '@qrforge/shared/api';
+import { ATTACHMENT_ACCEPT, TICKET_LIMITS } from './contact-validation';
+import { API_URL, SHORT_URL, TURNSTILE_SITE_KEY, hostOf } from './site';
+
+const endpoint = `${API_URL}/api/support/tickets`;
+const shortHost = hostOf(SHORT_URL);
+const inputClass =
+  'h-[46px] w-full rounded-control border border-line-2 bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted aria-[invalid=true]:border-danger';
+const labelClass = 'text-sm font-semibold text-ink';
+const errorClass = 'm-0 text-sm text-danger';
+const selectClass =
+  'h-[46px] w-full rounded-control border border-line-2 bg-surface px-3 text-[15px] text-ink aria-[invalid=true]:border-danger';
+---
+
+<div
+  class="flex flex-col gap-6"
+  data-contact
+  data-endpoint={endpoint}
+  data-topics={TICKET_TOPICS.join(',')}
+  data-turnstile={TURNSTILE_SITE_KEY ? '1' : undefined}
+>
+  <div
+    class="flex flex-col gap-1.5 rounded-card bg-accent-soft px-6 py-5 text-accent-ink focus:outline-none"
+    role="status"
+    tabindex="-1"
+    data-contact-success
+    hidden
+  >
+    <h2 class="m-0 font-sans text-lg font-semibold tracking-normal">Message sent</h2>
+    <p class="m-0 text-[15px]">
+      We have emailed you a copy. You will get a reply at the address you entered.
+    </p>
+    <p class="m-0 mt-1 text-[15px]"><a href="/help/" class="text-accent-ink">Back to the help center</a></p>
+  </div>
+
+  <form
+    class="flex flex-col gap-[18px]"
+    method="post"
+    action={endpoint}
+    enctype="multipart/form-data"
+    data-contact-form
+  >
+    <div
+      class="flex gap-3 rounded-card bg-danger-soft px-4 py-3 text-[15px] text-danger focus:outline-none"
+      role="alert"
+      tabindex="-1"
+      data-form-error
+      hidden
+    >
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5">
+        <label for="c-name" class={labelClass}>Name</label>
+        <input
+          id="c-name"
+          name="name"
+          autocomplete="name"
+          required
+          maxlength={TICKET_LIMITS.nameMax}
+          class={inputClass}
+          aria-describedby="c-name-error"
+        />
+        <p id="c-name-error" class={errorClass} data-error-for="name" hidden></p>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="c-email" class={labelClass}>Email</label>
+        <input
+          id="c-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          spellcheck="false"
+          required
+          maxlength={TICKET_LIMITS.emailMax}
+          class={inputClass}
+          aria-describedby="c-email-error"
+        />
+        <p id="c-email-error" class={errorClass} data-error-for="email" hidden></p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="c-topic" class={labelClass}>Topic</label>
+      <select id="c-topic" name="topic" required class={selectClass} aria-describedby="c-topic-error">
+        {TICKET_TOPICS.map((t) => <option value={t}>{TICKET_TOPIC_LABELS[t]}</option>)}
+      </select>
+      <p id="c-topic-error" class={errorClass} data-error-for="topic" hidden></p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="c-link" class={labelClass}>
+        Short link of the code <span class="font-normal text-muted">(optional)</span>
+      </label>
+      <input
+        id="c-link"
+        name="codeLink"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength={TICKET_LIMITS.codeLinkMax}
+        placeholder={`${shortHost}/…`}
+        class={inputClass}
+        aria-describedby="c-link-hint c-link-error"
+      />
+      <p id="c-link-hint" class="m-0 text-[13px] text-muted">It is shown in the app next to each code, and under many printed codes.</p>
+      <p id="c-link-error" class={errorClass} data-error-for="codeLink" hidden></p>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="c-msg" class={labelClass}>Message</label>
+      <textarea
+        id="c-msg"
+        name="message"
+        rows="6"
+        required
+        minlength={TICKET_LIMITS.messageMin}
+        maxlength={TICKET_LIMITS.messageMax}
+        class="w-full resize-y rounded-control border border-line-2 bg-surface px-3.5 py-3 text-[15px] text-ink aria-[invalid=true]:border-danger"
+        aria-describedby="c-msg-error"
+      ></textarea>
+      <p id="c-msg-error" class={errorClass} data-error-for="message" hidden></p>
+    </div>
+
+    <!-- Honeypot: people never see or fill this; bots usually do. -->
+    <div class="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+      <label for="c-website">Leave this field empty</label>
+      <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center gap-3">
+        <label
+          for="c-file"
+          class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-control border-[1.5px] border-dashed border-line-2 px-4 text-sm font-medium text-body hover:border-ink hover:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+            ><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.3-2.4l7.9-7.9"></path></svg
+          >
+          <span data-file-label>Attach a screenshot</span>
+          <input
+            id="c-file"
+            name={TICKET_ATTACHMENT_FIELD}
+            type="file"
+            accept={ATTACHMENT_ACCEPT}
+            class="sr-only"
+            aria-describedby="c-file-hint c-file-error"
+          />
+        </label>
+        <span class="text-sm text-body" data-file-name hidden></span>
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-accent underline hover:text-accent-ink"
+          data-file-remove
+          hidden
+        >
+          Remove<span class="sr-only"> screenshot</span>
+        </button>
+      </div>
+      <p id="c-file-hint" class="m-0 text-[13px] text-muted">Optional. PNG, JPG or WebP, up to 5 MB.</p>
+      <p id="c-file-error" class={errorClass} data-error-for="attachment" hidden></p>
+    </div>
+
+    {
+      TURNSTILE_SITE_KEY && (
+        <div class="flex flex-col gap-1.5">
+          <div class="cf-turnstile min-h-[65px]" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light" data-size="flexible" data-action="contact"></div>
+          <p class={errorClass} data-error-for="turnstileToken" hidden></p>
+        </div>
+      )
+    }
+
+    <button
+      type="submit"
+      class="inline-flex h-[50px] items-center justify-center self-start rounded-[12px] bg-accent px-7 text-base font-semibold text-white hover:bg-accent-ink disabled:cursor-wait disabled:opacity-70"
+      data-submit
+    >
+      Send message
+    </button>
+  </form>
+</div>
+
+{TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import {
+    readPrefill,
+    submitErrorMessage,
+    validateAttachment,
+    validateTicketForm,
+    TICKET_FIELDS,
+    type TicketFormErrors,
+    type TicketFormValues,
+  } from './contact-validation';
+  import type { TicketTopic } from '@qrforge/shared/api';
+
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  const form = root?.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (root && form) {
+    const endpoint = root.dataset.endpoint ?? '';
+    const topics = (root.dataset.topics ?? '').split(',').filter(Boolean) as TicketTopic[];
+    const success = root.querySelector<HTMLElement>('[data-contact-success]')!;
+    const formError = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const fileName = form.querySelector<HTMLElement>('[data-file-name]')!;
+    const fileLabel = form.querySelector<HTMLElement>('[data-file-label]')!;
+    const fileRemove = form.querySelector<HTMLButtonElement>('[data-file-remove]')!;
+    const turnstileOn = root.dataset.turnstile === '1';
+    const turnstileError = form.querySelector<HTMLElement>('[data-error-for="turnstileToken"]');
+    const showTurnstileError = (message: string | null) => {
+      if (!turnstileError) return;
+      turnstileError.textContent = message ?? '';
+      turnstileError.hidden = !message;
+    };
+    /** Turnstile tokens work once: every sent request needs a new one. */
+    const resetTurnstile = () => {
+      (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+    };
+
+    // our own messages replace the browser's bubbles (native validation still applies without JavaScript)
+    form.noValidate = true;
+
+    const field = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+
+    // ── prefill from ?topic=&code= ──────────────────────────────────────────────
+    const prefill = readPrefill(window.location.search, topics);
+    if (prefill.topic) field('topic')!.value = prefill.topic;
+    if (prefill.codeLink) field('codeLink')!.value = prefill.codeLink;
+
+    // ── errors ──────────────────────────────────────────────────────────────────
+    const setFieldError = (name: string, message: string | undefined) => {
+      const el = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      const input = name === 'attachment' ? fileInput : field(name);
+      if (el) {
+        el.textContent = message ?? '';
+        el.hidden = !message;
+      }
+      if (input) {
+        if (message) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+      }
+    };
+    const showErrors = (errors: TicketFormErrors): boolean => {
+      let first: HTMLElement | null = null;
+      for (const name of [...TICKET_FIELDS, 'attachment'] as const) {
+        setFieldError(name, errors[name]);
+        if (errors[name] && !first) first = name === 'attachment' ? fileInput : field(name);
+      }
+      first?.focus();
+      return first !== null;
+    };
+    const showFormError = (message: string | null) => {
+      formError.textContent = message ?? '';
+      formError.hidden = !message;
+      if (message) formError.focus();
+    };
+
+    // clear a field's error as soon as it is edited
+    form.addEventListener('input', (event) => {
+      const target = event.target as HTMLInputElement;
+      if (target.name && target.getAttribute('aria-invalid') === 'true' && target.type !== 'file') {
+        setFieldError(target.name, undefined);
+      }
+    });
+
+    // ── screenshot ──────────────────────────────────────────────────────────────
+    const updateFile = () => {
+      const file = fileInput.files?.[0] ?? null;
+      const error = validateAttachment(file);
+      setFieldError('attachment', error ?? undefined);
+      fileName.textContent = file ? file.name : '';
+      fileName.hidden = !file;
+      fileRemove.hidden = !file;
+      fileLabel.textContent = file ? 'Change screenshot' : 'Attach a screenshot';
+    };
+    fileInput.addEventListener('change', updateFile);
+    fileRemove.addEventListener('click', () => {
+      fileInput.value = '';
+      updateFile();
+      fileInput.focus();
+    });
+
+    // ── submit ──────────────────────────────────────────────────────────────────
+    const values = (): TicketFormValues => ({
+      name: field('name')?.value ?? '',
+      email: field('email')?.value ?? '',
+      topic: field('topic')?.value ?? '',
+      codeLink: field('codeLink')?.value ?? '',
+      message: field('message')?.value ?? '',
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showFormError(null);
+      const file = fileInput.files?.[0] ?? null;
+      const errors: TicketFormErrors = { ...validateTicketForm(values(), topics) };
+      const fileError = validateAttachment(file);
+      if (fileError) errors.attachment = fileError;
+      if (showErrors(errors)) return;
+
+      const data = new FormData(form);
+      if (turnstileOn) {
+        const token = data.get('cf-turnstile-response');
+        if (typeof token !== 'string' || !token) {
+          showTurnstileError('Please complete the "I am human" check.');
+          return;
+        }
+        showTurnstileError(null);
+      }
+      // browsers add an empty file part when nothing was chosen
+      if (!file) data.delete(fileInput.name);
+      for (const key of ['name', 'email', 'codeLink', 'message'] as const) {
+        const v = data.get(key);
+        if (typeof v === 'string') data.set(key, v.trim());
+      }
+
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      let status = 0;
+      let body: { error?: { code?: string; message?: string; fields?: Record<string, string> } } | null = null;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, credentials: 'include' });
+        status = res.status;
+        body = await res.json().catch(() => null);
+      } catch {
+        status = 0;
+      }
+
+      if (status >= 200 && status < 300) {
+        form.hidden = true;
+        success.hidden = false;
+        success.focus();
+        success.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      submit.disabled = false;
+      submit.textContent = 'Send message';
+      if (turnstileOn) resetTurnstile();
+      const fields = body?.error?.fields;
+      if (fields?.turnstileToken) {
+        showTurnstileError(fields.turnstileToken);
+        showFormError(body?.error?.message ?? 'Please complete the "I am human" check.');
+        return;
+      }
+      if (fields && Object.keys(fields).length > 0) {
+        const mapped: TicketFormErrors = {};
+        for (const [key, msg] of Object.entries(fields)) {
+          const name = key === 'attachment' || (TICKET_FIELDS as readonly string[]).includes(key) ? key : null;
+          if (name) mapped[name as keyof TicketFormErrors] = msg;
+        }
+        if (Object.keys(mapped).length > 0) {
+          showFormError(submitErrorMessage(status, body?.error?.code));
+          showErrors(mapped);
+          return;
+        }
+      }
+      const message =
+        status === 400 && body?.error?.message ? body.error.message : submitErrorMessage(status, body?.error?.code);
+      showFormError(message);
+    });
+  }
+</script>

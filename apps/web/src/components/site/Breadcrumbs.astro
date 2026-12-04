@@ -1,0 +1,34 @@
+---
+/** Visible breadcrumb trail ("Help center / Dynamic codes"); the last crumb is the current page. */
+import type { Crumb } from './seo';
+
+interface Props {
+  crumbs: readonly Crumb[];
+  class?: string;
+}
+const { crumbs, class: className } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['text-sm text-muted', className]}>
+  <ol class="m-0 flex list-none flex-wrap items-center gap-x-1.5 gap-y-1 p-0">
+    {
+      crumbs.map((c, i) => {
+        const last = i === crumbs.length - 1;
+        return (
+          <li class="flex items-center gap-1.5">
+            {last || !c.path ? (
+              <span aria-current={last ? 'page' : undefined}>{c.name}</span>
+            ) : (
+              <a href={c.path}>{c.name}</a>
+            )}
+            {!last && (
+              <span aria-hidden="true" class="text-line-2">
+                /
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

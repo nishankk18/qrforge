@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (git-ignored):
+#   cp apps/worker/.dev.vars.example apps/worker/.dev.vars
+# Values here override `vars` from wrangler.jsonc. In production set secrets with
+#   npx wrangler secret put NAME --env production
+# Everything marked optional can stay empty: the feature is disabled/logged instead.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# development | production. "development" returns sign-in links in API responses (never use in prod!).
+ENVIRONMENT=development
+
+# REQUIRED. 32+ random bytes as hex — signs cookies and hashes scan visitors.
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=replace-me-with-64-hex-chars
+
+# Staff with access to /app/admin (comma-separated).
+ADMIN_EMAILS=admin@example.com
+
+# Optional — Resend (https://resend.com). Without it emails are printed to the wrangler console.
+RESEND_API_KEY=
+
+# Optional — Google sign-in. Redirect URI: http://localhost:8787/api/auth/google/callback
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Optional — Polar.sh billing (sandbox for local dev; see apps/worker/scripts/polar-setup.mjs)
+POLAR_SERVER=sandbox
+POLAR_ACCESS_TOKEN=
+POLAR_WEBHOOK_SECRET=
+POLAR_PRODUCT_STARTER_MONTH=
+POLAR_PRODUCT_STARTER_YEAR=
+POLAR_PRODUCT_ADVANCED_MONTH=
+POLAR_PRODUCT_ADVANCED_YEAR=
+POLAR_PRODUCT_PROFESSIONAL_MONTH=
+POLAR_PRODUCT_PROFESSIONAL_YEAR=
+
+# Optional — Google Safe Browsing v4 lookups for destination URLs.
+SAFE_BROWSING_API_KEY=
+
+# Optional — Cloudflare for SaaS custom hostnames (Professional custom domains).
+CF_API_TOKEN=
+CF_ZONE_ID=
+
+# Optional — Sentry error reporting.
+SENTRY_DSN=
+
+# Optional — Cloudflare Turnstile secret: when set, the magic-link and anonymous support forms need a token.
+TURNSTILE_SECRET_KEY=
+
+# Optional — emails per UTC day (default 90, under the Resend free 100/day).
+# EMAIL_DAILY_LIMIT=90
+
+# Optional — public R2 custom domain for landing-page assets (default: API_URL/f/). It bypasses the worker, so files
+# of a workspace whose plan has ended stay reachable by direct link until the retention wipe. Leave unset unless needed.
+# FILES_PUBLIC_URL=
+
+# Optional — CSV export rows per response (default 2500).
+# EXPORT_ROWS_PER_REQUEST=2500
+
+# Optional — daily cron caps: expiry emails (default 15) and trial reminders (default 10) per run, and the D1 rows
+# the retention wipe may write per run (default 20000; raise it on Workers Paid).
+# CRON_EXPIRY_EMAILS_PER_RUN=15
+# CRON_TRIAL_EMAILS_PER_RUN=10
+# WIPE_ROW_WRITES_PER_RUN=20000

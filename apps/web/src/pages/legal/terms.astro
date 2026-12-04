@@ -1,0 +1,184 @@
+---
+/**
+ * Terms of service template, matched to the product's real behaviour (trial, plan limits, the service being
+ * suspended when a plan ends and the workspace deleted 12 months later, static codes nobody can switch off, Polar as
+ * merchant of record). Must be reviewed by a lawyer before launch.
+ *
+ * The retention period is written out literally ("12 months (365 days)") on purpose: changing
+ * DATA_RETENTION_AFTER_EXPIRY_DAYS must also be a reviewed change to these terms (help-accuracy.test.ts checks both).
+ *
+ * Operator note: section 7 says uploaded files are no longer served through our links once a plan ends. That holds
+ * while FILES_PUBLIC_URL is unset (the default). With it set, files stay reachable at their direct bucket links until
+ * the workspace is deleted (docs/SELF_HOSTING.md, "Serving uploads from R2 directly"): say so in section 7 and the privacy policy.
+ */
+import { BRAND } from '@qrforge/shared';
+import { PLANS, TRIAL_DAYS, TRIAL_PLAN } from '@qrforge/shared/plans';
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const name = BRAND.name;
+---
+
+<LegalLayout
+  title="Terms of service"
+  description={`The agreement that applies when you use ${name} to create, host and track QR codes.`}
+  summary={`These terms are the agreement between you and ${name} for using our website, dashboard, short links and hosted landing pages. Please read them, and our acceptable use policy, before you create codes you plan to print.`}
+>
+  <h2 id="agreement">1. The agreement</h2>
+  <p>
+    These terms are between [COMPANY LEGAL NAME], [ADDRESS] ("{name}", "we", "us") and the person or organization that
+    creates an account ("you"). If you sign up for an organization, you confirm you are allowed to accept these terms for
+    it. By using {name} you accept these terms, our <a href="/legal/acceptable-use/">acceptable use policy</a> and, where it
+    applies, our <a href="/legal/dpa/">data processing agreement</a>. Our <a href="/legal/privacy/">privacy policy</a>
+    explains how we handle personal data.
+  </p>
+
+  <h2 id="accounts">2. Accounts and workspaces</h2>
+  <ul>
+    <li>You sign in with an email link or Google. Keep access to your email account secure; anyone who can read it can sign in as you.</li>
+    <li>Codes, files and settings belong to a workspace. Workspace owners and admins control who has access and with which role, and are responsible for their team's use of {name}.</li>
+    <li>You must be at least 16 and give accurate information. One person or organization may not open several accounts to get around plan limits or trials.</li>
+  </ul>
+
+  <h2 id="trial">3. Free trial</h2>
+  <p>
+    Each new workspace gets a {TRIAL_DAYS}-day free trial with {PLANS[TRIAL_PLAN].name} limits. No payment details are needed.
+    If the trial ends without a paid plan, the workspace's plan has ended and <a href="#plan-ends">section 7</a> applies.
+  </p>
+
+  <h2 id="plans">4. Plans, payment and taxes</h2>
+  <ul>
+    <li>Plans, prices and limits are listed on our <a href="/pricing/">pricing page</a>. Prices are in US dollars.</li>
+    <li>
+      Orders are processed by <strong>Polar</strong>, which acts as our merchant of record and reseller. Polar charges you,
+      calculates and collects sales tax or VAT where it applies, and issues invoices. Polar's own terms apply to the purchase.
+    </li>
+    <li>Subscriptions renew automatically each month or year until cancelled. You can cancel at any time from the billing page; the plan stays active until the end of the paid period.</li>
+    <li>[REFUND POLICY, e.g. "Payments are non-refundable except where the law requires otherwise."]</li>
+    <li>We may change prices with at least [NOTICE PERIOD, e.g. 30 days] notice by email. Changes apply from your next renewal.</li>
+    <li>If a payment fails we may keep your plan active for a short grace period while Polar retries. If it still fails, the subscription ends and <a href="#plan-ends">section 7</a> applies.</li>
+  </ul>
+
+  <h2 id="limits">5. Plan limits</h2>
+  <p>
+    Each plan limits things like the number of active codes, team seats and bulk rows. We stop you from going over a limit
+    rather than charging extra. Using up a plan's monthly scan allowance does not switch codes off: codes keep
+    redirecting and we only stop recording detailed statistics until the next month. If you move to a smaller plan while
+    above its limits, existing codes keep working but you cannot add new ones until you are within the limits.
+  </p>
+
+  <h2 id="dynamic-codes">6. Dynamic codes depend on the service</h2>
+  <p>
+    A dynamic code opens a short link hosted by us. It works only while your workspace has an active trial or plan and the
+    code is not paused, expired, deleted or blocked. Before printing large runs, test your codes and keep your plan active
+    for as long as the printed material is in use. If you use your own short domain, it works only while your DNS points to
+    us. If we ever shut down {name}, we will give at least [SHUTDOWN NOTICE PERIOD, e.g. 90 days] notice so you can move
+    your links.
+  </p>
+
+  <h2 id="plan-ends">7. When a plan ends</h2>
+  <p>
+    A workspace's plan ends when its trial ends without a paid plan, or when its subscription ends and is not renewed,
+    for example after you cancel and the paid period is over, or because payment failed. We then suspend the service for
+    that workspace:
+  </p>
+  <ul>
+    <li>every dynamic code shows a page saying the code has expired instead of its destination or landing page (codes that were paused keep showing the paused page), and the downloads, forms and password pages of its landing pages stop working;</li>
+    <li>files uploaded to the workspace are no longer served through {name} links, although copies that were already downloaded or cached may remain;</li>
+    <li>the dashboard is limited to billing, your profile, data export and support, so codes cannot be viewed, created, changed or downloaded.</li>
+  </ul>
+  <p>
+    We keep the workspace's data for 12 months (365 days) from the day the plan ended, until the end of the last day of
+    that period (UTC). If you choose a plan within that time, the service resumes and your dynamic codes work again with
+    the same short links, except codes that were paused or have passed their own expiry date or scan limit, which stay
+    off. After that time we delete the workspace and its data automatically,
+    together with the accounts of members who belong to no other workspace, and none of it can be restored. The short
+    links of its codes are retired and never given to anyone else. We will email the workspace's owner and admins
+    before the deletion, but the deletion does not depend on that email being received.
+  </p>
+  <p>
+    During those 12 months, the workspace's owners and admins can download an export of its codes, folders, templates,
+    domains, feedback responses and daily scan totals in the dashboard's Settings. Raw scan records (through the CSV
+    export, on plans that include it) and uploaded files can only be downloaded while the workspace has an active plan,
+    so keep copies of anything you need before the plan ends.
+  </p>
+
+  <h2 id="static-codes">8. Static codes cannot be switched off</h2>
+  <p>
+    A static code stores its content in the printed pattern and works without our service. Once it has been downloaded,
+    printed or shared, nobody can switch it off, change it or count its scans: not you, and not us, even if your plan
+    ends, your workspace is deleted or the code breaks our acceptable use policy. Check static codes carefully before you
+    use them, and remove or cover printed copies you no longer want used.
+  </p>
+
+  <h2 id="content">9. Your content</h2>
+  <ul>
+    <li>You keep all rights to the content you add, such as destination links, landing-page text, logos and files.</li>
+    <li>You give us a limited licence to host, copy, process and display that content only to run and improve {name} for you, for as long as it is in the service.</li>
+    <li>You are responsible for your content and destinations, and for having the rights and permissions they require, including any consent needed for tracking pixels you add.</li>
+    <li>We may check destination links against lists of harmful sites and may review content reported to us.</li>
+  </ul>
+
+  <h2 id="acceptable-use">10. Acceptable use</h2>
+  <p>
+    You must follow our <a href="/legal/acceptable-use/">acceptable use policy</a>. We may block a code, pause a workspace
+    or close an account that breaks it, without notice when people are at risk. Blocked codes show a notice page instead of
+    their destination. Static codes cannot be blocked (<a href="#static-codes">section 8</a>).
+  </p>
+
+  <h2 id="our-service">11. Our service and intellectual property</h2>
+  <p>
+    We own {name}, including the software, design and brand. You may not copy, resell, reverse engineer or build a
+    competing product from it, or access it by automated means except through features we provide. Feedback you send may be
+    used to improve the product without obligation to you.
+  </p>
+  <p>
+    We work to keep {name} fast and available, but we do not promise it will be uninterrupted or error-free and we may
+    change features over time. [If you offer a service-level agreement, reference it here.]
+  </p>
+
+  <h2 id="ending">12. Ending the agreement</h2>
+  <p>
+    You can stop using {name} and delete your account at any time in Settings, including after your plan has ended. We
+    may suspend or end your access if you seriously or repeatedly break these terms, if required by law, or if your
+    account stays unpaid, giving notice where reasonable. A workspace without an active plan is deleted 12 months after
+    its plan ended, as described in <a href="#plan-ends">section 7</a>. After an account is deleted, the dynamic codes of
+    workspaces deleted with it stop working, and data is deleted or kept as described in the
+    <a href="/legal/privacy/">privacy policy</a>. Export anything you need first.
+  </p>
+
+  <h2 id="warranty">13. Disclaimers</h2>
+  <p>
+    Except as the law requires, {name} is provided "as is". We are not responsible for third-party websites that codes
+    point to, for how printed codes are placed or reproduced, or for scans that fail because of print quality, size or
+    design choices.
+  </p>
+
+  <h2 id="liability">14. Limitation of liability</h2>
+  <p>
+    To the extent the law allows, we are not liable for indirect or consequential losses, such as lost profits, revenue,
+    data or reprinting costs, and our total liability for any claim is limited to the amount you paid us in the
+    [12] months before the claim. Nothing in these terms limits liability that cannot be limited by law.
+    [Adjust to your jurisdiction and consumer-protection rules.]
+  </p>
+
+  <h2 id="indemnity">15. Indemnity</h2>
+  <p>
+    If you use {name} for business, you agree to cover our reasonable costs from third-party claims caused by your content,
+    your destinations or your breach of these terms.
+  </p>
+
+  <h2 id="changes">16. Changes to these terms</h2>
+  <p>
+    We may update these terms. For material changes we will email account owners at least [NOTICE PERIOD, e.g. 30 days]
+    before they take effect. If you keep using {name} after that, the new terms apply.
+  </p>
+
+  <h2 id="law">17. Governing law</h2>
+  <p>
+    These terms are governed by the laws of [JURISDICTION], and the courts of [VENUE] have jurisdiction, unless your local
+    consumer law gives you the right to use your own courts.
+  </p>
+
+  <h2 id="contact">18. Contact</h2>
+  <p>[COMPANY LEGAL NAME], [ADDRESS]. Email: [EMAIL].</p>
+</LegalLayout>

@@ -1,0 +1,238 @@
+---
+/**
+ * Help-center search (Help.dc.html hero). Our own input drives the Pagefind UI (`/pagefind/pagefind-ui.js`,
+ * built after `astro build`), which is loaded lazily on first focus or when the page opens with `?q=`.
+ * If the Pagefind bundle is missing (e.g. `astro dev`) or fails, a small title/description search over the
+ * embedded article list takes over. Without JavaScript the form still submits `?q=` and the topics remain.
+ */
+import { Icon } from '../../app/ui/Icon';
+import type { SearchDoc } from './help-search';
+import { serializeJsonLd } from './seo';
+
+interface Props {
+  docs: SearchDoc[];
+  popular: { label: string; q: string }[];
+}
+const { docs, popular } = Astro.props;
+---
+
+<div class="flex w-full max-w-[720px] flex-col items-center gap-[22px]" data-help-search>
+  <form role="search" action="/help/" method="get" class="flex w-full gap-0 rounded-[14px] bg-surface p-1.5" data-search-form>
+    <label for="kb-search" class="sr-only">Search help articles</label>
+    <input
+      id="kb-search"
+      name="q"
+      type="search"
+      autocomplete="off"
+      maxlength="200"
+      placeholder="Search, e.g. change destination, logo not scanning, cancel plan"
+      class="h-[52px] min-w-0 flex-1 rounded-control border-0 bg-transparent px-4 text-[17px] text-ink placeholder:text-muted focus-visible:outline-accent"
+      aria-controls="search"
+      data-search-input
+    />
+    <button
+      type="submit"
+      class="inline-flex h-[52px] shrink-0 items-center gap-2 rounded-control bg-accent px-4 text-base font-semibold text-white hover:bg-accent-ink focus-visible:outline-accent sm:px-6"
+    >
+      <Icon name="search" size={18} className="sm:hidden" />
+      <span class="sr-only sm:not-sr-only">Search</span>
+    </button>
+  </form>
+
+  {
+    popular.length > 0 && (
+      <p class="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-nav-text">
+        <span>Popular:</span>
+        {popular.map((p) => (
+          <a
+            href={`/help/?q=${encodeURIComponent(p.q)}#search`}
+            class="inline-flex min-h-11 items-center text-white underline hover:text-amber"
+            data-search-term={p.q}
+          >
+            {p.label}
+          </a>
+        ))}
+      </p>
+    )
+  }
+
+  <section
+    id="search"
+    aria-label="Search results"
+    class="w-full scroll-mt-4 rounded-[14px] bg-surface p-4 text-left text-ink sm:p-5"
+    hidden
+    data-search-panel
+  >
+    <p class="m-0 mb-2 text-sm text-muted" role="status" aria-live="polite" data-search-status></p>
+    <div id="pagefind-ui" data-pagefind-container hidden></div>
+    <ul class="m-0 flex list-none flex-col p-0" data-search-fallback hidden></ul>
+  </section>
+  <noscript>
+    <p class="m-0 text-sm text-nav-text">Search needs JavaScript. You can browse the topics below.</p>
+  </noscript>
+  <script is:inline type="application/json" data-search-docs set:html={serializeJsonLd(docs as unknown as Record<string, unknown>[])} />
+</div>
+
+<style is:global>
+  /* Our input drives Pagefind UI, so hide its own search box. */
+  #pagefind-ui .pagefind-ui__form::before,
+  #pagefind-ui .pagefind-ui__search-input,
+  #pagefind-ui .pagefind-ui__search-clear {
+    display: none !important;
+  }
+  #pagefind-ui .pagefind-ui__drawer {
+    gap: 0;
+  }
+  #pagefind-ui .pagefind-ui__results-area {
+    margin-top: 0;
+  }
+  /* The results panel is white inside the dark hero: use the normal green focus ring there, not the amber one. */
+  [data-search-panel] :focus-visible {
+    outline-color: var(--color-accent);
+  }
+</style>
+
+<script>
+  import { searchDocs, type SearchDoc } from './help-search';
+
+  interface PagefindUIInstance {
+    triggerSearch(term: string): void;
+  }
+  type PagefindUIConstructor = new (options: Record<string, unknown>) => PagefindUIInstance;
+
+  const root = document.querySelector<HTMLElement>('[data-help-search]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-search-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const panel = root.querySelector<HTMLElement>('[data-search-panel]')!;
+    const status = root.querySelector<HTMLElement>('[data-search-status]')!;
+    const pfContainer = root.querySelector<HTMLElement>('[data-pagefind-container]')!;
+    const fallbackList = root.querySelector<HTMLUListElement>('[data-search-fallback]')!;
+    let docs: SearchDoc[] = [];
+    try {
+      docs = JSON.parse(root.querySelector('[data-search-docs]')?.textContent || '[]') as SearchDoc[];
+    } catch {
+      docs = [];
+    }
+
+    // ── Pagefind (lazy) ──────────────────────────────────────────────────────────
+    let pagefind: Promise<PagefindUIInstance | null> | null = null;
+    const loadPagefind = (): Promise<PagefindUIInstance | null> => {
+      pagefind ??= new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = '/pagefind/pagefind-ui.js';
+        script.async = true;
+        script.onload = () => {
+          const Ctor = (window as unknown as { PagefindUI?: PagefindUIConstructor }).PagefindUI;
+          if (!Ctor) return resolve(null);
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = '/pagefind/pagefind-ui.css';
+          document.head.append(css);
+          try {
+            resolve(
+              new Ctor({
+                element: '#pagefind-ui',
+                showSubResults: true,
+                showImages: false,
+                autofocus: false,
+                debounceTimeoutMs: 200,
+                translations: {
+                  zero_results: 'No articles match [SEARCH_TERM]. Try other words or browse the topics below.',
+                },
+              }),
+            );
+          } catch {
+            resolve(null);
+          }
+        };
+        script.onerror = () => resolve(null);
+        document.head.append(script);
+      });
+      return pagefind;
+    };
+
+    // ── fallback ─────────────────────────────────────────────────────────────────
+    const renderFallback = (term: string) => {
+      const results = searchDocs(docs, term);
+      fallbackList.replaceChildren(
+        ...results.map((doc) => {
+          const li = document.createElement('li');
+          li.className = 'border-b border-line last:border-b-0';
+          const a = document.createElement('a');
+          a.href = doc.u;
+          a.className = 'flex flex-col gap-1 py-3 text-ink no-underline hover:text-accent-ink';
+          const title = document.createElement('span');
+          title.className = 'text-base font-semibold underline-offset-2 hover:underline';
+          title.textContent = doc.t;
+          const meta = document.createElement('span');
+          meta.className = 'text-sm text-body';
+          meta.textContent = `${doc.c} · ${doc.d}`;
+          a.append(title, meta);
+          li.append(a);
+          return li;
+        }),
+      );
+      fallbackList.hidden = results.length === 0;
+      status.textContent =
+        results.length === 0
+          ? `No articles match “${term}”. Try other words or browse the topics below.`
+          : `${results.length} ${results.length === 1 ? 'article matches' : 'articles match'} “${term}”.`;
+    };
+
+    // ── search ───────────────────────────────────────────────────────────────────
+    let seq = 0;
+    const run = async (raw: string, scroll = false) => {
+      const term = raw.trim().slice(0, 200);
+      const id = ++seq;
+      const url = new URL(window.location.href);
+      if (term) url.searchParams.set('q', term);
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      if (!term) {
+        panel.hidden = true;
+        return;
+      }
+      panel.hidden = false;
+      const ui = await loadPagefind();
+      if (id !== seq) return; // a newer search started meanwhile
+      if (ui) {
+        status.textContent = '';
+        fallbackList.hidden = true;
+        pfContainer.hidden = false;
+        ui.triggerSearch(term);
+      } else {
+        pfContainer.hidden = true;
+        renderFallback(term);
+      }
+      if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void run(input.value, true);
+    });
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void run(input.value), 250);
+    });
+    input.addEventListener('focus', () => void loadPagefind(), { once: true });
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-search-term]')) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        input.value = link.dataset.searchTerm ?? '';
+        void run(input.value, true);
+      });
+    }
+
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) {
+      input.value = initial.slice(0, 200);
+      void run(input.value, true);
+    } else if (window.location.hash === '#search') {
+      // "Search" icon in the help header on small screens
+      input.focus();
+    }
+  }
+</script>

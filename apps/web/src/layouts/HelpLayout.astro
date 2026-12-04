@@ -1,0 +1,18 @@
+---
+/** Help-center pages: help header (with optional compact search), <main id="main">, site footer. */
+import HelpHeader from '../components/site/HelpHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import BaseLayout, { type SeoProps } from './BaseLayout.astro';
+
+type Props = SeoProps & { showSearch?: boolean };
+const { showSearch = true, bodyClass = '', ...seo } = Astro.props;
+---
+
+<BaseLayout {...seo} bodyClass={`flex flex-col ${bodyClass}`.trim()}>
+  <slot name="head" slot="head" />
+  <HelpHeader showSearch={showSearch} />
+  <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+    <slot />
+  </main>
+  <SiteFooter />
+</BaseLayout>

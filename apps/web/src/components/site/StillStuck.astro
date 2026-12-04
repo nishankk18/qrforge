@@ -1,0 +1,33 @@
+---
+/** "Still stuck?" card (Help.dc.html) linking to the contact form, optionally with a pre-selected topic. */
+import { PLAN_IDS, PLANS } from '@qrforge/shared/plans';
+import { joinNames } from './pricing';
+import { STATUS_URL, contactUrlFor } from './site';
+
+interface Props {
+  /** Ticket topic to pre-select on the contact form. */
+  topic?: string;
+  class?: string;
+}
+const { topic, class: className } = Astro.props;
+const priorityPlans = joinNames(PLAN_IDS.filter((id) => PLANS[id].features.prioritySupport).map((id) => PLANS[id].name));
+---
+
+<div class:list={['flex flex-col gap-3.5 rounded-panel bg-accent-soft p-6 sm:px-7', className]}>
+  <h2 class="m-0 font-sans text-xl font-semibold tracking-normal text-accent-ink">Still stuck?</h2>
+  <p class="m-0 text-[15px] leading-[1.55] text-accent-ink">
+    Send us a message and a person will reply by email.{priorityPlans && ` ${priorityPlans} plans get priority.`}
+  </p>
+  <a
+    href={contactUrlFor(topic)}
+    class="flex h-12 items-center justify-center rounded-[12px] bg-accent font-semibold text-white no-underline hover:bg-accent-ink hover:text-white"
+    >Contact support</a
+  >
+  {
+    STATUS_URL && (
+      <a href={STATUS_URL} class="text-sm text-accent-ink" rel="noopener">
+        Check service status
+      </a>
+    )
+  }
+</div>

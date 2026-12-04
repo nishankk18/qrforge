@@ -1,0 +1,60 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 5 * * 1' # Mondays 05:23 UTC
+  workflow_dispatch: # run on demand, e.g. right after the repository is made public
+
+permissions:
+  security-events: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Code scanning cannot receive results from a PRIVATE repository on the free plan (that needs GitHub Code
+      # Security), so uploading would fail every run. While the repository is private the analysis still runs but
+      # its results are not uploaded; once the repository is public they are, with no change to this file.
+      # `github.event.repository` is not part of the `schedule` event's payload, so that case asks the API.
+      - name: Check repository visibility
+        id: visibility
+        env:
+          EVENT_PRIVATE: ${{ github.event.repository.private }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private="${EVENT_PRIVATE:-$(gh api "repos/$GITHUB_REPOSITORY" --jq .private || echo true)}"
+          echo "Repository is private: $private"
+          echo "private=$private" >> "$GITHUB_OUTPUT"
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          # Accepted values (codeql-action v4): always | failure-only | never.
+          # Same as `github.event.repository.private && 'never' || 'always'`, but also correct for scheduled runs.
+          upload: ${{ steps.visibility.outputs.private == 'true' && 'never' || 'always' }}
+          # Likewise skip the CodeQL database upload (pushes to main) while private: it would only end in a warning.
+          upload-database: ${{ steps.visibility.outputs.private == 'true' && 'false' || 'true' }}

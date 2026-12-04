@@ -1,0 +1,41 @@
+---
+/**
+ * Dashboard SPA entry (/app/*). Everything under /app is rendered client-side by React
+ * (react-router basename "/app"). Hostinger's .htaccess rewrites /app/* to this file; in dev the
+ * Vite plugin in astro.config.mjs does the same.
+ */
+import { BRAND, GOOGLE_FONTS_URL } from '@qrforge/shared';
+import App from '../../app/main';
+import '../../styles/global.css';
+
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2317171B'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.2'%3E%3Crect x='5' y='5' width='7' height='7'/%3E%3Crect x='16' y='5' width='7' height='7'/%3E%3Crect x='5' y='16' width='7' height='7'/%3E%3Cpath d='M16.5 16.5h2.5v2.5h-2.5zM20.5 20.5h2.5v2.5h-2.5z'/%3E%3C/g%3E%3C/svg%3E";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#17171B" />
+    <title>{BRAND.name}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+  </head>
+  <body class="min-h-dvh bg-paper text-ink">
+    <App client:only="react">
+      <div slot="fallback" class="flex min-h-dvh items-center justify-center" aria-busy="true">
+        <span class="sr-only">Loading {BRAND.name}…</span>
+        <span class="h-6 w-6 animate-spin rounded-full border-2 border-line-2 border-t-accent"></span>
+      </div>
+    </App>
+    <noscript>
+      <p style="padding:24px;font-family:system-ui">{BRAND.name} needs JavaScript to run the dashboard.</p>
+    </noscript>
+  </body>
+</html>
