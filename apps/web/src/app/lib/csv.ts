@@ -592,18 +592,28 @@ function resolveNetwork(value: string | null, url: string): SocialNetwork {
  * never use these names; the check keeps the helper safe whatever path it is given.
  */
 export function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
-  const keys: string[] = [];
-  for (const key of path.split('.')) {
+  const keys = path.split('.');
+  // Checked up front so a bad segment late in the path leaves the target untouched (no half-written objects).
+  if (keys.some((key) => key === '__proto__' || key === 'constructor' || key === 'prototype')) return;
+  let obj: Record<string, unknown> = target;
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    // Repeated inline at the point of use: this is the guard form static analysis recognises.
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
-    keys.push(key);
+    if (i === keys.length - 1) {
+      obj[key] = value;
+      return;
+    }
+    // Only walk into the object's own properties, never into anything inherited.
+    const next = Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+    if (next && typeof next === 'object') {
+      obj = next as Record<string, unknown>;
+    } else {
+      const created: Record<string, unknown> = {};
+      obj[key] = created;
+      obj = created;
+    }
   }
-  let obj = target;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const next = obj[keys[i]];
-    if (!next || typeof next !== 'object') obj[keys[i]] = {};
-    obj = obj[keys[i]] as Record<string, unknown>;
-  }
-  obj[keys[keys.length - 1]] = value;
 }
 
 export interface BulkDefaults {
