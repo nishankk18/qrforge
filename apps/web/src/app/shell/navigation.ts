@@ -8,6 +8,7 @@
  * - A workspace switch (useSwitchOrg) rides on the navigation to the dashboard and is applied only once that
  *   navigation has happened. A navigation the guard blocks never switches X-Org-Id or resets the cache.
  */
+import { trimTrailingSlashes } from '@qrforge/shared';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Location, To } from 'react-router';
 import { closeUpgradeDialog } from './upgrade';
@@ -35,7 +36,7 @@ export function closeUpgradeDialogOnPageChange(router: NavigationSource): () => 
  * so paths read from the state are made relative to the basename before navigating to them again.
  */
 export function stripBasename(pathname: string, basename: string): string {
-  const base = basename.replace(/\/+$/, '');
+  const base = trimTrailingSlashes(basename);
   if (!base) return pathname || '/';
   if (pathname === base) return '/';
   return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : pathname;

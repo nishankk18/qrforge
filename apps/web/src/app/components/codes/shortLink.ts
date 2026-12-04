@@ -4,7 +4,7 @@
  * apps/web/test/short-link.test.ts). The server re-checks everything: plan features, that the domain belongs to
  * the workspace and is connected, reserved words and whether the ending is free.
  */
-import { joinShortUrl } from '@qrforge/shared';
+import { joinShortUrl, trimTrailingSlashes } from '@qrforge/shared';
 import { CustomSlugSchema, type Code, type Domain } from '@qrforge/shared/api';
 import { SHORT_URL } from '../../api/client';
 import { PREVIEW_SLUG } from '../../lib/render';
@@ -34,7 +34,7 @@ export function defaultDomainId(domains: readonly Domain[] | null | undefined): 
 
 /** Hostname of our own short domain (`q.qrforge.example`), for labels. */
 export function defaultShortHost(base: string = SHORT_URL): string {
-  return base.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  return trimTrailingSlashes(base.replace(/^https?:\/\//i, ''));
 }
 
 /** Base URL of the short link for a domain choice: `https://qr.brand.com`, or our SHORT_URL. */

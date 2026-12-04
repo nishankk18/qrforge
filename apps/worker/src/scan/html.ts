@@ -16,6 +16,7 @@ import {
   isSafeHttpUrl,
   isSafeLinkUrl,
   normalizeHex,
+  trimTrailingSlashes,
 } from '@qrforge/shared';
 import type { Pixels } from '@qrforge/shared/tracking';
 import type { Env } from '../env';
@@ -58,13 +59,13 @@ export function fileUrl(env: Pick<Env, 'API_URL' | 'FILES_PUBLIC_URL'>, key: unk
   const path = filePath(key);
   if (!path) return null;
   const direct = env.FILES_PUBLIC_URL?.trim();
-  return direct ? `${direct.replace(/\/+$/, '')}/${path}` : `${env.API_URL.replace(/\/+$/, '')}/f/${path}`;
+  return direct ? `${trimTrailingSlashes(direct)}/${path}` : `${trimTrailingSlashes(env.API_URL)}/f/${path}`;
 }
 
 /** Always the Worker's `${API_URL}/f/<key>` (needed for `?dl=` attachment downloads). */
 export function apiFileUrl(env: Pick<Env, 'API_URL'>, key: unknown): string | null {
   const path = filePath(key);
-  return path ? `${env.API_URL.replace(/\/+$/, '')}/f/${path}` : null;
+  return path ? `${trimTrailingSlashes(env.API_URL)}/f/${path}` : null;
 }
 
 /** Trimmed http(s) URL or null. */
@@ -349,7 +350,7 @@ export interface FooterOptions {
 
 /** Abuse report link → help-center contact form pre-filled with the code. */
 export function reportUrl(env: Pick<Env, 'APP_URL'>, shortUrl: string): string {
-  return `${env.APP_URL.replace(/\/+$/, '')}/help/contact?topic=abuse&code=${encodeURIComponent(shortUrl)}`;
+  return `${trimTrailingSlashes(env.APP_URL)}/help/contact?topic=abuse&code=${encodeURIComponent(shortUrl)}`;
 }
 
 export function footerHtml(o: FooterOptions): string {

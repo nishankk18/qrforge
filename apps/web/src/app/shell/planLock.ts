@@ -26,6 +26,7 @@ import {
   formatNumber,
   formatUtcDate,
   startOfUtcDay,
+  trimTrailingSlashes,
   type EffectivePlanId,
   type PlanInfo,
 } from '@qrforge/shared';
@@ -67,7 +68,7 @@ export const ROUTES_OPEN_WHEN_PLAN_ENDED: readonly OpenRoute[] = [
 
 /** `/Billing/` → `/billing` (react-router matches paths case-insensitively). */
 function normalizePath(pathname: string): string {
-  const path = pathname.split(/[?#]/)[0].toLowerCase().replace(/\/+$/, '');
+  const path = trimTrailingSlashes(pathname.split(/[?#]/)[0].toLowerCase());
   return path || '/';
 }
 

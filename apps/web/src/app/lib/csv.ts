@@ -528,6 +528,50 @@ function splitPair(item: string): [string | null, string] {
   return [item.slice(0, i).trim() || null, item.slice(i + 1).trim()];
 }
 
+/**
+ * The domains each network's links live on, used to guess the network of a profile URL that has no label. A host
+ * matches a domain when it is that domain or a subdomain of it (`www.instagram.com`), never by substring, so
+ * `instagram.evil.com` and `evilinstagram.com` are not Instagram. 'website' and 'other' have none.
+ */
+export const SOCIAL_NETWORK_DOMAINS: Readonly<Record<SocialNetwork, readonly string[]>> = {
+  instagram: ['instagram.com', 'instagr.am'],
+  facebook: ['facebook.com', 'fb.com', 'fb.me', 'fb.watch'],
+  tiktok: ['tiktok.com'],
+  x: ['x.com', 'twitter.com'],
+  linkedin: ['linkedin.com'],
+  youtube: ['youtube.com', 'youtu.be'],
+  pinterest: [
+    'pinterest.com',
+    'pin.it',
+    'pinterest.ca',
+    'pinterest.co.uk',
+    'pinterest.com.au',
+    'pinterest.com.mx',
+    'pinterest.de',
+    'pinterest.es',
+    'pinterest.fr',
+    'pinterest.it',
+    'pinterest.jp',
+  ],
+  snapchat: ['snapchat.com'],
+  threads: ['threads.net', 'threads.com'],
+  whatsapp: ['whatsapp.com', 'wa.me'],
+  telegram: ['t.me', 'telegram.me', 'telegram.org'],
+  github: ['github.com'],
+  discord: ['discord.com', 'discord.gg', 'discordapp.com'],
+  twitch: ['twitch.tv'],
+  spotify: ['spotify.com', 'spotify.link'],
+  website: [],
+  other: [],
+};
+
+/** The network whose domain `host` (lower case) is or is a subdomain of; null for any other host. */
+function networkOfHost(host: string): SocialNetwork | null {
+  const h = host.endsWith('.') ? host.slice(0, -1) : host; // `instagram.com.` is the same host
+  const onDomain = (d: string) => h === d || h.endsWith(`.${d}`);
+  return SOCIAL_NETWORKS.find((id) => SOCIAL_NETWORK_DOMAINS[id].some(onDomain)) ?? null;
+}
+
 function resolveNetwork(value: string | null, url: string): SocialNetwork {
   const n = normalizeHeader(value ?? '');
   if (n) {
@@ -536,24 +580,30 @@ function resolveNetwork(value: string | null, url: string): SocialNetwork {
       if (normalizeHeader(id) === n || normalizeHeader(SOCIAL_NETWORK_LABELS[id]) === n) return id;
     }
   }
-  const host = hostnameOf(/^https?:/i.test(url) ? url : `https://${url}`) ?? '';
-  const guess = SOCIAL_NETWORKS.find(
-    (id) => id !== 'other' && id !== 'website' && host.includes(id === 'x' ? 'x.com' : id),
-  );
+  const guess = networkOfHost(hostnameOf(/^https?:/i.test(url) ? url : `https://${url}`) ?? '');
   if (guess) return guess;
-  if (host.includes('twitter.com')) return 'x';
   return n ? 'other' : 'website';
 }
 
-function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
-  const parts = path.split('.');
-  let obj = target;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const next = obj[parts[i]];
-    if (!next || typeof next !== 'object') obj[parts[i]] = {};
-    obj = obj[parts[i]] as Record<string, unknown>;
+/**
+ * Writes `value` at a dotted content path (`address.city`), creating the objects on the way. A path with a
+ * `__proto__`, `constructor` or `prototype` segment is ignored as a whole (nothing is written): such a segment would
+ * reach a prototype, e.g. Object.prototype, instead of a content field. Content paths come from BULK_TYPE_SPECS and
+ * never use these names; the check keeps the helper safe whatever path it is given.
+ */
+export function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
+  const keys: string[] = [];
+  for (const key of path.split('.')) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+    keys.push(key);
   }
-  obj[parts[parts.length - 1]] = value;
+  let obj = target;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const next = obj[keys[i]];
+    if (!next || typeof next !== 'object') obj[keys[i]] = {};
+    obj = obj[keys[i]] as Record<string, unknown>;
+  }
+  obj[keys[keys.length - 1]] = value;
 }
 
 export interface BulkDefaults {

@@ -129,7 +129,10 @@ function newClient(me?: Me): QueryClient {
   return qc;
 }
 
-/** Server-renders `ui`; React's text separators and entity escapes are undone for matching. */
+/**
+ * Server-renders `ui`; React's text separators and entity escapes are undone for matching. `&amp;` is decoded last,
+ * so text that shows a literal entity (`&amp;quot;`) is decoded once, to `&quot;`, not twice.
+ */
 function renderWith(ui: ReactNode, qc: QueryClient, entry = '/', path?: string): string {
   return renderToString(
     <QueryClientProvider client={qc}>
@@ -150,8 +153,8 @@ function renderWith(ui: ReactNode, qc: QueryClient, entry = '/', path?: string):
   )
     .replaceAll('<!-- -->', '')
     .replaceAll('&#x27;', "'")
-    .replaceAll('&amp;', '&')
-    .replaceAll('&quot;', '"');
+    .replaceAll('&quot;', '"')
+    .replaceAll('&amp;', '&');
 }
 
 /** Puts `me` into the state a failed fetch leaves behind: status 'error', old data (if any) still cached. */

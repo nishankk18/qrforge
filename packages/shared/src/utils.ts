@@ -245,15 +245,33 @@ export function normalizeHex(value: string): string | null {
   return withHash.toUpperCase();
 }
 
+const SLASH = 0x2f; // '/'
+const DASH = 0x2d; // '-'
+
+/**
+ * `value` without its trailing slashes: `https://q.example.com//` → `https://q.example.com`, `///` → ''. Slashes
+ * anywhere else are kept. Use it instead of a `/+$` regex replace, which backtracks in quadratic time on a long run
+ * of slashes that is not at the end of the string (polynomial ReDoS); this is one linear scan from the end.
+ */
+export function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === SLASH) end--;
+  return value.slice(0, end);
+}
+
 /** Filesystem-safe download name: `Spring menu · table cards` → `spring-menu-table-cards`. */
 export function safeFileName(name: string, fallback = 'qr-code'): string {
-  const s = name
+  const dashed = name
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
+    .replace(/[^a-z0-9]+/g, '-');
+  // Trim leading/trailing dashes by index (linear), not with a `^-+|-+$` regex (quadratic on long runs).
+  let start = 0;
+  let end = dashed.length;
+  while (start < end && dashed.charCodeAt(start) === DASH) start++;
+  while (end > start && dashed.charCodeAt(end - 1) === DASH) end--;
+  const s = dashed.slice(start, end).slice(0, 60);
   return s || fallback;
 }
 
@@ -317,7 +335,7 @@ export function parseVideoEmbed(url: string): VideoEmbed | null {
 
 /** Builds a short URL from a base (`https://q.example.com`) and slug. */
 export function joinShortUrl(base: string, slug: string): string {
-  return `${base.replace(/\/+$/, '')}/${slug}`;
+  return `${trimTrailingSlashes(base)}/${slug}`;
 }
 
 /** Keeps only digits (and a leading `+` when `keepPlus`). */

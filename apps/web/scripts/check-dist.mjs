@@ -112,9 +112,11 @@ for (const rel of pages) {
     }
   }
 
+  // Drop script and style elements before the emoji check: tag names in any case, and end tags with
+  // spaces or (ignored) attributes, which browsers accept (</script >, </SCRIPT foo>).
   const text = html
-    .replace(/<script[\s\S]*?<\/script>/g, ' ')
-    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<script(?:[\s/][^>]*)?>[\s\S]*?<\/script(?:[\s/][^>]*)?>/gi, ' ')
+    .replace(/<style(?:[\s/][^>]*)?>[\s\S]*?<\/style(?:[\s/][^>]*)?>/gi, ' ')
     .replace(/<[^>]+>/g, ' ');
   if (EMOJI.test(text)) warn(`${where}: contains emoji`);
 

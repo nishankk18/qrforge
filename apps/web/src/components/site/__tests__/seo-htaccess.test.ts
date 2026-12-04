@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { BRAND } from '@qrforge/shared/brand';
 import { PLAN_IDS, PLANS } from '@qrforge/shared/plans';
 import { describe, expect, it } from 'vitest';
-import { buildCsp, buildHtaccess, originOf, posthogAssetsOrigin } from '../htaccess';
+import { buildCsp, buildHtaccess, cspHeaderLine, originOf, posthogAssetsOrigin } from '../htaccess';
 import { pricingFaq } from '../pricing';
 import {
   absoluteUrl,
@@ -197,6 +197,38 @@ describe('buildHtaccess', () => {
 
   it('is plain ASCII (some servers choke on other bytes in .htaccess)', () => {
     expect([...text].filter((c) => c.charCodeAt(0) > 127)).toEqual([]);
+  });
+
+  it('sends the CSP through cspHeaderLine', () => {
+    const opts = { apiUrl: 'https://api.qrforge.example', shortUrl: 'https://q.qrforge.example' };
+    expect(text).toContain(`\n  ${cspHeaderLine(buildCsp(opts))}\n`);
+    expect(cspHeaderLine(buildCsp(opts))).toBe(
+      `Header always set Content-Security-Policy "${buildCsp(opts)}"`,
+    );
+  });
+});
+
+describe('cspHeaderLine', () => {
+  /** What Apache's config parser reads from a double-quoted argument: `\\` → `\`, `\"` → `"`, other text as-is. */
+  const apacheArgument = (line: string) => {
+    const m = /^Header always set Content-Security-Policy "((?:[^"\\]|\\.)*)"$/.exec(line);
+    return m ? m[1].replace(/\\(["\\])/g, '$1') : null;
+  };
+
+  it('escapes backslashes before double quotes', () => {
+    const csp = `default-src 'self'; img-src a\\b "c" d\\`;
+    const line = cspHeaderLine(csp);
+    expect(line).toBe(
+      `Header always set Content-Security-Policy "default-src 'self'; img-src a\\\\b \\"c\\" d\\\\"`,
+    );
+    expect(apacheArgument(line)).toBe(csp);
+  });
+
+  it('keeps a backslash right before a quote from ending the argument', () => {
+    const csp = 'x\\"; y';
+    const line = cspHeaderLine(csp);
+    expect(line).toBe('Header always set Content-Security-Policy "x\\\\\\"; y"');
+    expect(apacheArgument(line)).toBe(csp);
   });
 });
 

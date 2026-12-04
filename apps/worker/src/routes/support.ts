@@ -23,6 +23,7 @@
  * ignored), and customers see tickets linked to their user id, plus anonymous tickets (no user id) sent from their
  * email address — never another account's ticket that merely typed their address.
  */
+import { trimTrailingSlashes } from '@qrforge/shared';
 import {
   ArticleVoteInputSchema,
   CreateTicketInputSchema,
@@ -107,7 +108,7 @@ export function attachmentContentType(key: string): string {
 
 /** Admin-only URL that streams a ticket attachment (see routes/admin.ts). */
 export function ticketAttachmentUrl(env: Pick<Env, 'API_URL'>, ticketId: string): string {
-  return `${env.API_URL.replace(/\/+$/, '')}/api/admin/tickets/${encodeURIComponent(ticketId)}/attachment`;
+  return `${trimTrailingSlashes(env.API_URL)}/api/admin/tickets/${encodeURIComponent(ticketId)}/attachment`;
 }
 
 // ───────────────────────── helpers ─────────────────────────
@@ -386,7 +387,7 @@ async function loadOwnTicket(env: Env, user: UserRow, id: string | undefined): P
 
 /** URL of the customer's own screenshot (the staff URL lives under /api/admin). */
 export function customerAttachmentUrl(env: Pick<Env, 'API_URL'>, ticketId: string): string {
-  return `${env.API_URL.replace(/\/+$/, '')}/api/support/tickets/${encodeURIComponent(ticketId)}/attachment`;
+  return `${trimTrailingSlashes(env.API_URL)}/api/support/tickets/${encodeURIComponent(ticketId)}/attachment`;
 }
 
 /** Customer-facing ticket detail with the whole thread. */

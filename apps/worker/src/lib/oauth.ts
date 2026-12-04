@@ -9,6 +9,7 @@
  *
  * Only `fetch` + Web Crypto; no SDK.
  */
+import { trimTrailingSlashes } from '@qrforge/shared';
 import type { Env } from '../env';
 import { bytesToBase64Url, fromUtf8, base64UrlToBytes, timingSafeEqual, utf8 } from './crypto';
 import { randomToken } from './ids';
@@ -36,7 +37,7 @@ export function googleEnabled(env: Pick<Env, 'GOOGLE_CLIENT_ID' | 'GOOGLE_CLIENT
 
 /** Redirect URI registered in the Google console: `${API_URL}/api/auth/google/callback`. */
 export function googleRedirectUri(env: Pick<Env, 'API_URL'>): string {
-  return `${env.API_URL.replace(/\/+$/, '')}/api/auth/google/callback`;
+  return `${trimTrailingSlashes(env.API_URL)}/api/auth/google/callback`;
 }
 
 /** Why a Google sign-in failed. `unverified` maps to its own login error message; everything else is generic. */

@@ -27,6 +27,7 @@ import {
   UploadPurposeSchema,
   formatStorage,
   safeFileName,
+  trimTrailingSlashes,
   type UploadPurpose,
   type UploadResult,
 } from '@qrforge/shared';
@@ -511,7 +512,7 @@ uploadsRoutes.post('/', requireOrg('editor'), async (c) => {
 
   return json<UploadResult>(
     c,
-    { key, url: `${c.env.API_URL.replace(/\/+$/, '')}/f/${key}`, size, contentType },
+    { key, url: `${trimTrailingSlashes(c.env.API_URL)}/f/${key}`, size, contentType },
     201,
   );
 });

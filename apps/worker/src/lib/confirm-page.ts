@@ -10,7 +10,14 @@
  * <style> only, form posts only to this API and the redirect target), no framing, not indexed, never cached, and
  * the Referer (which carries the token) only ever goes to our own origin.
  */
-import { BRAND, COLORS, FONTS, MAGIC_LINK_TTL_MS, escapeHtml as e } from '@qrforge/shared';
+import {
+  BRAND,
+  COLORS,
+  FONTS,
+  MAGIC_LINK_TTL_MS,
+  escapeHtml as e,
+  trimTrailingSlashes,
+} from '@qrforge/shared';
 import type { Env } from '../env';
 import { bytesToBase64 } from './crypto';
 
@@ -57,8 +64,8 @@ export function renderConfirmPage(
   input: ConfirmPageInput,
   nonce: string,
 ): string {
-  const action = `${env.API_URL.replace(/\/+$/, '')}/api/auth/verify`;
-  const loginUrl = `${env.APP_URL.replace(/\/+$/, '')}/app/login`;
+  const action = `${trimTrailingSlashes(env.API_URL)}/api/auth/verify`;
+  const loginUrl = `${trimTrailingSlashes(env.APP_URL)}/app/login`;
   const minutes = Math.round(MAGIC_LINK_TTL_MS / 60_000);
   const title = `Sign in to ${BRAND.name}`;
   const css = `

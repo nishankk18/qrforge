@@ -41,6 +41,16 @@ function parseArgs(argv) {
   return out;
 }
 
+/**
+ * `value` without its trailing slashes. Same as trimTrailingSlashes in packages/shared/src/utils.ts (this script runs
+ * without a TS toolchain): a scan from the end, where a `/+$` regex is quadratic on long runs of slashes.
+ */
+function trimTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) end--;
+  return value.slice(0, end);
+}
+
 /** Minimal .dev.vars / .env parser: KEY=VALUE per line, # comments, optional quotes. */
 export function parseDevVars(text) {
   const vars = {};
@@ -71,7 +81,7 @@ function loadSettings(args) {
     token: pick('POLAR_ACCESS_TOKEN'),
     server,
     base: server === 'sandbox' ? 'https://sandbox-api.polar.sh' : 'https://api.polar.sh',
-    apiUrl: (args.apiUrl || pick('API_URL') || '').replace(/\/+$/, ''),
+    apiUrl: trimTrailingSlashes(args.apiUrl || pick('API_URL') || ''),
     usedDevVars: Object.keys(fileVars).length > 0,
   };
 }

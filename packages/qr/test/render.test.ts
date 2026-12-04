@@ -142,7 +142,7 @@ describe('renderSvg output', () => {
     } as unknown as Design;
     const svg = renderSvg(URL, evil);
     // eslint-disable-next-line no-control-regex -- the NUL in the caption must not reach the SVG
-    expect(svg).not.toMatch(/onload|<script|javascript:|<b>|\u0000/);
+    expect(svg).not.toMatch(/onload|<script|javascript:|<b>|\u0000/i);
     expect(svg).toContain('&lt;b&gt;&quot;Tom&quot; &amp; &#39;Jerry&#39;&lt;/b&gt;');
     expect(svg).not.toContain('<image');
     expect(decodeSvg(svg)).toBe(URL);

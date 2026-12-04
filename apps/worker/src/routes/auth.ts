@@ -22,6 +22,7 @@ import {
   GoogleStartQuerySchema,
   GoogleCallbackQuerySchema,
   isSafeRedirectPath,
+  trimTrailingSlashes,
   type LoginErrorCode,
   type MagicLinkResponse,
   type ProvidersResponse,
@@ -62,13 +63,9 @@ export const authRoutes = new Hono<AppEnv>();
 /** Where the app lands after sign-in when no (valid) redirect was requested. */
 export const DEFAULT_APP_PATH = '/app';
 
-function trimSlash(url: string): string {
-  return url.replace(/\/+$/, '');
-}
-
 /** Absolute URL inside the web app. `path` must start with '/'. */
 export function appUrl(env: Pick<Env, 'APP_URL'>, path: string): string {
-  return `${trimSlash(env.APP_URL)}${path}`;
+  return `${trimTrailingSlashes(env.APP_URL)}${path}`;
 }
 
 /** `APP_URL/app/login?error=<code>` */
@@ -321,7 +318,7 @@ authRoutes.post('/magic-link', async (c) => {
     now,
   );
 
-  const link = `${trimSlash(c.env.API_URL)}/api/auth/verify?token=${encodeURIComponent(token)}`;
+  const link = `${trimTrailingSlashes(c.env.API_URL)}/api/auth/verify?token=${encodeURIComponent(token)}`;
   try {
     await sendEmailOrThrow(c.env, {
       ...magicLinkEmail({ url: link }),

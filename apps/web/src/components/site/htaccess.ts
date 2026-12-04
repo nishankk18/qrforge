@@ -91,9 +91,19 @@ export function buildCsp(opts: HtaccessOptions): string {
   return parts.join('; ');
 }
 
+/**
+ * The `Header always set Content-Security-Policy "…"` line. The value is a double-quoted Apache argument, so
+ * backslashes are escaped first and double quotes second: Apache's config parser reads `\\` back as `\` and `\"` as
+ * `"`, and the browser gets `csp` unchanged. (With only the quotes escaped, a backslash in the value would pair with
+ * the character after it, an added escape or the closing quote, and cut the argument short or run it on.)
+ */
+export function cspHeaderLine(csp: string): string {
+  const quoted = csp.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `Header always set Content-Security-Policy "${quoted}"`;
+}
+
 /** Full .htaccess text. */
 export function buildHtaccess(opts: HtaccessOptions): string {
-  const csp = buildCsp(opts).replace(/"/g, '\\"');
   return `# ${'-'.repeat(100)}
 # Generated at build time by apps/web/src/pages/[htaccess].ts (template: src/components/site/htaccess.ts).
 # Edit the template, not dist/.htaccess. Works on Apache 2.4 and on Hostinger's LiteSpeed.
@@ -170,7 +180,7 @@ AddDefaultCharset utf-8
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
   # Browsers ignore HSTS on plain-HTTP responses. Add "; includeSubDomains" once every subdomain uses HTTPS.
   Header always set Strict-Transport-Security "max-age=31536000"
-  Header always set Content-Security-Policy "${csp}"
+  ${cspHeaderLine(buildCsp(opts))}
   Header unset X-Powered-By
 </IfModule>
 `;

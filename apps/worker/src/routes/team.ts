@@ -26,6 +26,7 @@ import {
   ROLE_RANK,
   UpdateMemberInputSchema,
   hasRole,
+  trimTrailingSlashes,
   type AcceptInviteResponse,
   type CreateInviteResponse,
   type Role,
@@ -94,7 +95,7 @@ export function maskEmail(email: string): string {
 }
 
 function inviteLink(env: Env, token: string): string {
-  return `${env.APP_URL.replace(/\/+$/, '')}/app/invite?token=${encodeURIComponent(token)}`;
+  return `${trimTrailingSlashes(env.APP_URL)}/app/invite?token=${encodeURIComponent(token)}`;
 }
 
 const userIdParam = (raw: string): string => {

@@ -6,10 +6,11 @@
  * `/pricing` would otherwise cost an extra 301 to `/pricing/`.
  */
 import { TRIAL_DAYS } from '@qrforge/shared/plans';
+import { trimTrailingSlashes } from '@qrforge/shared/utils';
 
 /** Strips trailing slashes from an origin. */
 export function trimOrigin(value: string): string {
-  return value.trim().replace(/\/+$/, '');
+  return trimTrailingSlashes(value.trim());
 }
 
 /** API + file origin (worker). Same default as the dashboard's API client. */

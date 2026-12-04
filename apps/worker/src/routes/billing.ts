@@ -16,6 +16,7 @@ import {
   ACTIVE_SUBSCRIPTION_STATUSES,
   PLAN_IDS,
   PLANS,
+  trimTrailingSlashes,
   type PlanId,
   type PlanPrices,
 } from '@qrforge/shared';
@@ -121,7 +122,7 @@ billingRoutes.post('/checkout', requireOrg('admin', { allowExpired: true }), asy
       orgId: org.id,
       customerId: org.polar_customer_id,
       customerEmail: user.email,
-      successUrl: `${c.env.APP_URL.replace(/\/+$/, '')}/app/billing?checkout=success`,
+      successUrl: `${trimTrailingSlashes(c.env.APP_URL)}/app/billing?checkout=success`,
     });
   } catch (err) {
     throw providerError(err, 'checkout');

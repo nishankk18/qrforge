@@ -68,7 +68,7 @@ function expectSafe(html: string) {
     expect(attrs).not.toMatch(/\son[a-z]+\s*=/i);
     expect(attrs).not.toMatch(/\sstyle\s*=/i);
   }
-  for (const tag of html.match(/<(script|style)\b[^>]*>/g) ?? []) expect(tag).toContain(`nonce="${NONCE}"`);
+  for (const tag of html.match(/<(script|style)\b[^>]*>/gi) ?? []) expect(tag).toContain(`nonce="${NONCE}"`);
 }
 
 describe('hosted landing templates', () => {
@@ -382,7 +382,9 @@ describe('status, password, preview and interstitial pages', () => {
     );
     expect(html).toContain(',300)</script>');
     expect(html).not.toContain('</script><script>alert(1)');
-    for (const tag of html.match(/<(script|style)\b[^>]*>/g) ?? []) expect(tag).toContain(`nonce="${NONCE}"`);
+    for (const tag of html.match(/<(script|style)\b[^>]*>/gi) ?? []) {
+      expect(tag).toContain(`nonce="${NONCE}"`);
+    }
   });
 
   it('CSP is strict and allows pixel hosts only when needed', () => {

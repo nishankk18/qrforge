@@ -28,6 +28,7 @@
  */
 import * as z from 'zod';
 import { DesignSchema } from '../design';
+import { trimTrailingSlashes } from '../utils';
 import { INVITABLE_ROLES, ROLES, type TeamInvite, type TeamMember } from './models';
 
 /** One entry of EXPIRED_WORKSPACE_ALLOWED_API. `*` in `path` matches the rest of the path; `:self` = own user id. */
@@ -84,7 +85,7 @@ export function workspaceAppUrl(
 ): string {
   const query = new URLSearchParams(params);
   query.set(ORG_QUERY_PARAM, orgId);
-  return `${appUrl.replace(/\/+$/, '')}/app${path.startsWith('/') ? path : `/${path}`}?${query.toString()}`;
+  return `${trimTrailingSlashes(appUrl)}/app${path.startsWith('/') ? path : `/${path}`}?${query.toString()}`;
 }
 
 /** Whether `method path` (a concrete path, e.g. `/api/team/members/u1`) keeps working in an expired workspace. */

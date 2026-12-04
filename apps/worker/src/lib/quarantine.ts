@@ -9,7 +9,7 @@
  *   await restoreCodeFiles(env, [codeRow])           // after unblocking
  *   await quarantineFiles(env, ['o/org/abc.pdf'])    // staff: take one file down (POST /api/admin/files/quarantine)
  */
-import { fileKeysOf, isQrTypeId } from '@qrforge/shared';
+import { fileKeysOf, isQrTypeId, trimTrailingSlashes } from '@qrforge/shared';
 import type { Env } from '../env';
 import { CF_API_BASE, cloudflareConfigured } from './cloudflare';
 import { parseJson, type CodeRow } from './db';
@@ -25,8 +25,8 @@ export function quarantineKeyOf(key: string): string | null {
 /** Public URLs a file may be cached under (/f/ on the API origin, and the bucket's custom domain when configured). */
 export function publicFileUrls(env: Pick<Env, 'API_URL' | 'FILES_PUBLIC_URL'>, key: string): string[] {
   const path = key.split('/').map(encodeURIComponent).join('/');
-  const urls = [`${env.API_URL.replace(/\/+$/, '')}/f/${path}`];
-  if (env.FILES_PUBLIC_URL) urls.push(`${env.FILES_PUBLIC_URL.replace(/\/+$/, '')}/${path}`);
+  const urls = [`${trimTrailingSlashes(env.API_URL)}/f/${path}`];
+  if (env.FILES_PUBLIC_URL) urls.push(`${trimTrailingSlashes(env.FILES_PUBLIC_URL)}/${path}`);
   return urls;
 }
 

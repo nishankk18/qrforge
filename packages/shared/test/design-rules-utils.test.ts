@@ -12,6 +12,7 @@ import {
   isSafeLinkUrl,
   isSafeRedirectPath,
   issuesToFields,
+  joinShortUrl,
   mergeRules,
   monthKey,
   normalizeDesign,
@@ -19,6 +20,8 @@ import {
   parseVideoEmbed,
   safeFileName,
   toPublicRules,
+  trimTrailingSlashes,
+  workspaceAppUrl,
   RulesInputSchema,
 } from '../src';
 
@@ -230,5 +233,60 @@ describe('utils', () => {
     expect(isSafeRedirectPath('/app/codes/1')).toBe(true);
     expect(isSafeRedirectPath('//evil.com')).toBe(false);
     expect(isSafeRedirectPath('https://evil.com')).toBe(false);
+  });
+});
+
+// Both helpers replace regexes that backtrack in quadratic time on long runs (CodeQL js/polynomial-redos).
+describe('linear-time trimming', () => {
+  it('trimTrailingSlashes drops trailing slashes and nothing else', () => {
+    expect(trimTrailingSlashes('')).toBe('');
+    expect(trimTrailingSlashes('https://q.example.com')).toBe('https://q.example.com');
+    expect(trimTrailingSlashes('https://q.example.com/')).toBe('https://q.example.com');
+    expect(trimTrailingSlashes('https://q.example.com////')).toBe('https://q.example.com');
+    expect(trimTrailingSlashes('/')).toBe('');
+    expect(trimTrailingSlashes('///')).toBe('');
+    // slashes before the end are kept, runs included
+    expect(trimTrailingSlashes('https://q.example.com//a//b//')).toBe('https://q.example.com//a//b');
+    expect(trimTrailingSlashes('//app/x')).toBe('//app/x');
+    // only '/' at the very end counts
+    expect(trimTrailingSlashes('a/ ')).toBe('a/ ');
+    expect(trimTrailingSlashes('a/\n')).toBe('a/\n');
+    expect(trimTrailingSlashes('a\\')).toBe('a\\');
+  });
+
+  it('trimTrailingSlashes finishes fast on 100k slashes', () => {
+    const slashes = '/'.repeat(100_000);
+    const started = performance.now();
+    expect(trimTrailingSlashes(slashes)).toBe('');
+    expect(trimTrailingSlashes(`${slashes}x`)).toBe(`${slashes}x`); // the worst case for the old regex
+    expect(trimTrailingSlashes(`x${slashes}`)).toBe('x');
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+
+  it('joinShortUrl and workspaceAppUrl drop every trailing slash of the base', () => {
+    expect(joinShortUrl('https://q.example.com', 'Ab3xY9z')).toBe('https://q.example.com/Ab3xY9z');
+    expect(joinShortUrl('https://q.example.com///', 'Ab3xY9z')).toBe('https://q.example.com/Ab3xY9z');
+    expect(workspaceAppUrl('https://qrforge.example//', '/billing', 'org_1')).toBe(
+      'https://qrforge.example/app/billing?org=org_1',
+    );
+  });
+
+  it('safeFileName trims leading and trailing dashes, keeps inner ones, then cuts to 60 chars', () => {
+    expect(safeFileName('--Spring menu--')).toBe('spring-menu');
+    expect(safeFileName('  Café déjà vu! ')).toBe('cafe-deja-vu');
+    expect(safeFileName('a - b')).toBe('a-b');
+    expect(safeFileName('-')).toBe('qr-code');
+    expect(safeFileName('', 'download')).toBe('download');
+    // the cut comes after the trim, so a name can still end on a dash there (unchanged behaviour)
+    expect(safeFileName(`${'a'.repeat(59)} b`)).toBe(`${'a'.repeat(59)}-`);
+  });
+
+  it('safeFileName finishes fast on a very long run of dashes', () => {
+    const dashes = '-'.repeat(100_000);
+    const started = performance.now();
+    expect(safeFileName(dashes)).toBe('qr-code');
+    expect(safeFileName(`${dashes}Menu${dashes}`)).toBe('menu');
+    expect(safeFileName(`Menu${' -_'.repeat(50_000)}card`)).toBe('menu-card');
+    expect(performance.now() - started).toBeLessThan(250);
   });
 });

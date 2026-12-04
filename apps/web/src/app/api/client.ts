@@ -11,6 +11,7 @@
  * - non-2xx → throws ApiError { status, code, message, limit, fields }
  * - every ApiError is broadcast to `onApiError` listeners (the shell opens the upgrade dialog on 402s)
  */
+import { trimTrailingSlashes } from '@qrforge/shared';
 import {
   DEFAULT_ERROR_MESSAGES,
   isApiErrorBody,
@@ -22,13 +23,10 @@ import {
 } from '@qrforge/shared/api';
 
 /** API origin (no trailing slash). */
-export const API_URL: string = (import.meta.env.PUBLIC_API_URL || 'http://localhost:8787').replace(
-  /\/+$/,
-  '',
-);
+export const API_URL: string = trimTrailingSlashes(import.meta.env.PUBLIC_API_URL || 'http://localhost:8787');
 
 /** Short-link origin used for display when the API didn't return a shortUrl. */
-export const SHORT_URL: string = (import.meta.env.PUBLIC_SHORT_URL || API_URL).replace(/\/+$/, '');
+export const SHORT_URL: string = trimTrailingSlashes(import.meta.env.PUBLIC_SHORT_URL || API_URL);
 
 export type QueryValue = string | number | boolean | null | undefined;
 export type QueryParams = Record<string, QueryValue | QueryValue[]>;

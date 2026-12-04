@@ -1,10 +1,12 @@
-import { DEFAULT_DESIGN, modeProblem } from '@qrforge/shared';
-import { describe, expect, it } from 'vitest';
+import { DEFAULT_DESIGN, SOCIAL_NETWORKS, modeProblem } from '@qrforge/shared';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   ALL_BULK_COLUMNS,
   BASE_COLUMNS,
   BULK_TYPE_IDS,
+  BULK_TYPE_SPECS,
   MODE_COLUMN_HINT,
+  SOCIAL_NETWORK_DOMAINS,
   autoMapColumns,
   buildBulkRow,
   buildBulkRows,
@@ -15,8 +17,10 @@ import {
   parseCsv,
   resolveMode,
   resolveType,
+  setPath,
   toCsv,
   unguardCell,
+  type BulkColumnSpec,
   type BulkDefaults,
 } from '../src/app/lib/csv';
 
@@ -344,6 +348,116 @@ describe('row validation', () => {
     );
     expect(row.errors).toEqual([]);
     expect(row.tags).toEqual([]);
+  });
+});
+
+describe('social profile network guess (unlabelled URLs)', () => {
+  /** Networks guessed for the profile URLs of one social row. */
+  function networksOf(urls: readonly string[]): string[] {
+    const [row] = rowsFrom(`name,type,title,profiles\nS,social,Follow,"${urls.join('; ')}"\n`);
+    expect(row.errors).toEqual([]);
+    return (row.input?.content as { profiles: { network: string }[] }).profiles.map((p) => p.network);
+  }
+
+  it('matches a network’s own domains and their subdomains', () => {
+    expect(
+      networksOf([
+        'https://instagram.com/ex',
+        'https://www.instagram.com/ex',
+        'https://twitter.com/ex',
+        'https://mobile.twitter.com/ex',
+        'https://x.com/ex',
+        'https://youtu.be/dQw4w9WgXcQ',
+        'https://m.facebook.com/ex',
+        'https://wa.me/15550100',
+        'https://open.spotify.com/artist/1',
+      ]),
+    ).toEqual(['instagram', 'instagram', 'x', 'x', 'x', 'youtube', 'facebook', 'whatsapp', 'spotify']);
+  });
+
+  it('never matches a network by substring', () => {
+    expect(
+      networksOf([
+        'https://instagram.evil.com/ex',
+        'https://evilinstagram.com/ex',
+        'https://instagram.com.evil.com/ex',
+        'https://box.com/ex',
+        'https://nottwitter.com/ex',
+      ]),
+    ).toEqual(['website', 'website', 'website', 'website', 'website']);
+    // with a label we do not know, an unknown host is "other"
+    const [row] = rowsFrom(
+      'name,type,title,profiles\nS,social,Follow,"Mastodon | https://instagram.evil.com/ex"\n',
+    );
+    expect(row.input?.content).toMatchObject({ profiles: [{ network: 'other' }] });
+  });
+
+  it('lists domains for every network except website and other, and each one is recognised', () => {
+    for (const id of SOCIAL_NETWORKS) {
+      const domains = SOCIAL_NETWORK_DOMAINS[id];
+      if (id === 'website' || id === 'other') {
+        expect(domains).toEqual([]);
+        continue;
+      }
+      expect(domains.length).toBeGreaterThan(0);
+      for (const d of domains) {
+        expect(networksOf([`https://${d}/ex`, `https://www.${d}/ex`])).toEqual([id, id]);
+      }
+    }
+  });
+});
+
+describe('content paths cannot reach Object.prototype', () => {
+  // Safety net: a failing test must not leave the prototype polluted for the tests after it.
+  afterEach(() => {
+    delete (Object.prototype as Record<string, unknown>).polluted;
+  });
+
+  it('setPath ignores paths with a __proto__, constructor or prototype segment', () => {
+    for (const path of [
+      '__proto__.polluted',
+      'constructor.prototype.polluted',
+      'prototype.polluted',
+      'address.__proto__.polluted',
+      'address.constructor.prototype.polluted',
+      '__proto__',
+    ]) {
+      const target: Record<string, unknown> = {};
+      setPath(target, path, 'yes');
+      expect(target).toEqual({});
+      expect(Object.getPrototypeOf(target)).toBe(Object.prototype);
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    }
+  });
+
+  it('setPath still writes ordinary nested paths', () => {
+    const target: Record<string, unknown> = { address: { city: 'Lisbon' } };
+    setPath(target, 'address.street', '1 Main St');
+    setPath(target, 'firstName', 'Ana');
+    setPath(target, 'a.b.c', 1);
+    expect(target).toEqual({
+      address: { city: 'Lisbon', street: '1 Main St' },
+      firstName: 'Ana',
+      a: { b: { c: 1 } },
+    });
+  });
+
+  it('a bulk column mapped to __proto__.polluted leaves Object.prototype alone', () => {
+    const columns: BulkColumnSpec[] = BULK_TYPE_SPECS.url.columns;
+    columns.push({ column: 'evil', path: '__proto__.polluted', kind: 'text', hint: 'test only' });
+    try {
+      const row = buildBulkRow(
+        { name: 'X', url: 'https://x.example', evil: 'yes' },
+        0,
+        { name: 'name', url: 'url', evil: 'evil' },
+        defaults,
+      );
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+      expect(row.errors).toEqual([]);
+      expect(row.input?.content).toEqual({ url: 'https://x.example' });
+    } finally {
+      columns.pop();
+    }
   });
 });
 

@@ -3,7 +3,7 @@
  * the password page, the preview "redirect card", the pixel interstitial — plus the HTML Response builder that adds
  * the CSP and security headers to every page.
  */
-import { BRAND } from '@qrforge/shared';
+import { BRAND, trimTrailingSlashes } from '@qrforge/shared';
 import type { Pixels } from '@qrforge/shared/tracking';
 import type { Env } from '../env';
 import {
@@ -152,7 +152,7 @@ export interface StatusPageOptions {
 }
 
 function appLink(env: Pick<Env, 'APP_URL'>, path: string): string {
-  return `${env.APP_URL.replace(/\/+$/, '')}${path}`;
+  return `${trimTrailingSlashes(env.APP_URL)}${path}`;
 }
 
 /** "Is this your code?" box for owners (per the Paused mockup). */
