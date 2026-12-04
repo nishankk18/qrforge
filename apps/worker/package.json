@@ -17,7 +17,7 @@
   "dependencies": {
     "@qrforge/qr": "*",
     "@qrforge/shared": "*",
-    "@sentry/cloudflare": "^11.0.0",
+    "@sentry/cloudflare": "^11.21.0",
     "hono": "^4.13.9"
   },
   "devDependencies": {
